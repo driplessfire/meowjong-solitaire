@@ -281,6 +281,8 @@ img,.px{image-rendering:pixelated}
 <div class="ov" id="ovSet"><div class="card">
   <h2>AJUSTES</h2>
   <div class="tog"><span>SONIDO</span><button class="sw" id="swSound"></button></div>
+  <div class="tog" id="togVib"><span>VIBRACIÓN</span><button class="sw" id="swVib"></button></div>
+  <div class="ver" id="noVib" style="display:none;text-align:center;margin:-4px 0 8px">VIBRACIÓN NO DISPONIBLE EN ESTE DISPOSITIVO</div>
   <button class="big alt btn" id="setReset">BORRAR PROGRESO</button>
   <button class="big btn" id="setClose">CERRAR</button>
   <div class="ver" id="verS" style="text-align:center;margin-top:10px"></div>
@@ -315,7 +317,7 @@ const A={"atlas": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAADEoAAACUCAYAAAA
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const root=document.documentElement;
 root.style.setProperty('--atlas',`url(${A.atlas})`);root.style.setProperty('--cal',`url(${A.cal})`);
-const VERSION='1.0.0';$('#verM').textContent='v'+VERSION;$('#verS').textContent='MEOWJONG SOLITAIRE v'+VERSION;
+const VERSION='1.1.0';$('#verM').textContent='v'+VERSION;$('#verS').textContent='MEOWJONG SOLITAIRE v'+VERSION;
 $('#logo').src=A.logo;$('#coinIc').src=A.i_bell;$('#balIc').src=A.i_bell;$('#gearIc').src=A.i_gear;$('#flameIc').src=A.i_flame;$('#homeIc').src=A.i_home;
 $$('.homeI').forEach(e=>e.src=A.i_home);
 $('#icCollar').style.backgroundImage=`url(${A.collar})`;$('#icTrophy').style.backgroundImage=`url(${A.trophy})`;
@@ -467,6 +469,10 @@ const sfx={tap:()=>tone(660,0,.06),bad:()=>tone(150,0,.12,'sawtooth',.05),
  match:c=>{const b=520*Math.pow(1.06,Math.min(c,12));tone(b,0,.09);tone(b*1.5,.08,.14)},
  win:()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,i*.11,.22,'square',.07)),
  ui:()=>tone(880,0,.05,'triangle',.08),shuf:()=>[300,400,500,600].forEach((f,i)=>tone(f,i*.05,.07,'triangle',.08))};
+const canVib=typeof navigator.vibrate==='function';
+const buzz=p=>{if(canVib&&S.vib!==false){try{navigator.vibrate(p)}catch(e){}}};
+const VIB={tap:()=>8,bad:()=>[18,40,18],match:c=>[12,30,Math.min(18+3*(c||0),45)],win:()=>[30,60,30,60,30,60,90],ui:()=>6,shuf:()=>[10,30,10,30,10]};
+for(const k in VIB){const f=sfx[k];sfx[k]=(...a)=>{f(...a);buzz(VIB[k](...a))}}
 addEventListener('pointerdown',()=>{if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}else if(AC.state==='suspended')AC.resume()},{capture:true});
 
 /* ---------- fx canvas ---------- */
@@ -736,7 +742,8 @@ on('#sShuf',()=>{ov('ovStuck',false);shuffle()});on('#sUndo',()=>{ov('ovStuck',f
 on('#wNext',()=>{ov('ovWin',false);parts=[];if(G.mode==='daily'){G=null;show('menu')}else playLevel(G.level+1)});
 on('#wAgain',()=>{ov('ovWin',false);parts=[];again()});
 on('#howOk',()=>ov('ovHow',false));on('#iOk',()=>ov('ovInfo',false));on('#cOk',()=>{ov('ovCos',false);const b=$('#catList'),y=b.scrollTop;renderCats();b.scrollTop=y});
-on('#bGear',()=>{sfx.ui();$('#swSound').classList.toggle('on',S.sound);$('#setReset').textContent='BORRAR PROGRESO';ov('ovSet',true)});
+on('#bGear',()=>{sfx.ui();$('#swSound').classList.toggle('on',S.sound);$('#swVib').classList.toggle('on',S.vib!==false);$('#togVib').style.display=canVib?'':'none';$('#noVib').style.display=canVib?'none':'block';$('#setReset').textContent='BORRAR PROGRESO';ov('ovSet',true)});
+on('#swVib',()=>{S.vib=S.vib===false;$('#swVib').classList.toggle('on',S.vib);save();sfx.ui();buzz(25)});
 on('#swSound',()=>{S.sound=!S.sound;$('#swSound').classList.toggle('on',S.sound);save();sfx.ui()});
 on('#setClose',()=>ov('ovSet',false));
 on('#setReset',()=>{const b=$('#setReset');if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='¿SEGURO? TOCA OTRA VEZ';setTimeout(()=>{b.dataset.sure='';b.textContent='BORRAR PROGRESO'},3000);return}
