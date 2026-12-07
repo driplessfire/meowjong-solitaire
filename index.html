@@ -317,7 +317,7 @@ const A={"atlas": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAADEoAAACUCAYAAAA
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const root=document.documentElement;
 root.style.setProperty('--atlas',`url(${A.atlas})`);root.style.setProperty('--cal',`url(${A.cal})`);
-const VERSION='1.1.0';$('#verM').textContent='v'+VERSION;$('#verS').textContent='MEOWJONG SOLITAIRE v'+VERSION;
+const VERSION='1.1.1';$('#verM').textContent='v'+VERSION;$('#verS').textContent='MEOWJONG SOLITAIRE v'+VERSION;
 $('#logo').src=A.logo;$('#coinIc').src=A.i_bell;$('#balIc').src=A.i_bell;$('#gearIc').src=A.i_gear;$('#flameIc').src=A.i_flame;$('#homeIc').src=A.i_home;
 $$('.homeI').forEach(e=>e.src=A.i_home);
 $('#icCollar').style.backgroundImage=`url(${A.collar})`;$('#icTrophy').style.backgroundImage=`url(${A.trophy})`;
@@ -471,7 +471,7 @@ const sfx={tap:()=>tone(660,0,.06),bad:()=>tone(150,0,.12,'sawtooth',.05),
  ui:()=>tone(880,0,.05,'triangle',.08),shuf:()=>[300,400,500,600].forEach((f,i)=>tone(f,i*.05,.07,'triangle',.08))};
 const canVib=typeof navigator.vibrate==='function';
 const buzz=p=>{if(canVib&&S.vib!==false){try{navigator.vibrate(p)}catch(e){}}};
-const VIB={tap:()=>8,bad:()=>[18,40,18],match:c=>[12,30,Math.min(18+3*(c||0),45)],win:()=>[30,60,30,60,30,60,90],ui:()=>6,shuf:()=>[10,30,10,30,10]};
+const VIB={bad:()=>[18,40,18],win:()=>[30,60,30,60,30,60,90],ui:()=>6,shuf:()=>[10,30,10,30,10]};
 for(const k in VIB){const f=sfx[k];sfx[k]=(...a)=>{f(...a);buzz(VIB[k](...a))}}
 addEventListener('pointerdown',()=>{if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}else if(AC.state==='suspended')AC.resume()},{capture:true});
 
@@ -590,7 +590,7 @@ function match(a,b){
       {transform:`translate(${dx-dir*4}px,${dy}px) scale(1.25)`,opacity:1,offset:.78},{transform:`translate(${dx}px,${dy-14}px) scale(0) rotate(${dir*40}deg)`,opacity:0}],{duration:520,easing:'ease-in-out',fill:'forwards'});
     t.anim.onfinish=()=>{if(t.gone)el.style.display='none'}});
   sparkle(ca.x,ca.y,6,2);sparkle(cb.x,cb.y,6,2);
-  setTimeout(()=>sparkle(mx,my-10,16,4),330);
+  setTimeout(()=>{sparkle(mx,my-10,16,4);buzz(Math.min(22+3*G.combo,50))},320);
   const f=document.createElement('div');f.className='float';f.textContent='+'+pts;f.style.left=mx+'px';f.style.top=my-34+'px';$('#app').appendChild(f);setTimeout(()=>f.remove(),950);
   if(G.combo>=2){const c=$('#combo');c.textContent=`¡COMBO x${G.combo}!`;c.classList.remove('on');void c.offsetWidth;c.classList.add('on')}
   refresh();hud();
