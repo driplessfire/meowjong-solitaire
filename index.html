@@ -317,7 +317,7 @@ const A={"atlas": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAADEoAAACUCAYAAAA
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const root=document.documentElement;
 root.style.setProperty('--atlas',`url(${A.atlas})`);root.style.setProperty('--cal',`url(${A.cal})`);
-const VERSION='1.2.0';$('#verM').textContent='v'+VERSION;$('#verS').textContent='MEOWJONG SOLITAIRE v'+VERSION;
+const VERSION='1.2.1';$('#verM').textContent='v'+VERSION;$('#verS').textContent='MEOWJONG SOLITAIRE v'+VERSION;
 $('#logo').src=A.logo;$('#coinIc').src=A.i_bell;$('#balIc').src=A.i_bell;$('#gearIc').src=A.i_gear;$('#flameIc').src=A.i_flame;$('#homeIc').src=A.i_home;
 $$('.homeI').forEach(e=>e.src=A.i_home);
 $('#icCollar').style.backgroundImage=`url(${A.collar})`;$('#icTrophy').style.backgroundImage=`url(${A.trophy})`;
@@ -439,8 +439,8 @@ function dealSolvable(pos,pairs,rng,tries=300){
 }
 function facesFor(n,level,rng){
   let P=n/2;const pairs=[];const daily=level===0,lv=daily?999:level;
-  if(n>=36&&lv>=12){const c=shuffleArr([40,41,42,43],rng);pairs.push([c[0],c[1]],[c[2],c[3]]);P-=2}
-  if(n>=56&&lv>=25){const c=shuffleArr([44,45,46,47],rng);pairs.push([c[0],c[1]],[c[2],c[3]]);P-=2}
+  if(n>=36&&lv>=12){const c=shuffleArr([40,41,42,43],rng);pairs.push([c[0],c[0]],[c[1],c[1]]);P-=2}
+  if(n>=56&&lv>=25){const c=shuffleArr([44,45,46,47],rng);pairs.push([c[0],c[0]],[c[1],c[1]]);P-=2}
   // only cats already introduced by this level; the level's new cat (if any) always appears
   const nu=daily?undefined:INTRO[level];let pool=shuffleArr(poolAt(lv).filter(c=>c!==nu),rng);
   if(nu!==undefined)pool.unshift(nu);
