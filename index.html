@@ -8,6 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Pixelify+Sans:wght@400;700&display=swap" rel="stylesheet">
 <style>
+/*MJFOUR: open-top bold 4 replacing Silkscreen's solid one*/
+@font-face{font-family:'Silkscreen';font-weight:700;font-style:normal;src:url(data:font/ttf;base64,AAEAAAAQAQAABAAAR1BPU0R2THUAABIcAAAAIEdTVUJEdkx1AAASPAAAACBPUy8yXXRjjAAAAYgAAABgY21hcAAMAIcAAAHwAAAANGN2dCAIQhNAAAAQ5AAAAFJmcGdtYi79fAAAAiQAAA4MZ2FzcAAAABAAABIUAAAACGdseWbGgbvBAAARQAAAAHZoZWFkA2D5KwAAAQwAAAA2aGhlYQfwA24AAAFEAAAAJGhtdHgGWQD6AAAB6AAAAAhsb2NhADsAKAAAETgAAAAGbWF4cAExDmYAAAFoAAAAIG5hbWUDFArtAAARuAAAADpwb3N0/58AMgAAEfQAAAAgcHJlcHRB3TIAABAwAAAAsgABAAAAAQBCMl0drV8PPPUADwPoAAAAALkY+g8AAAAA5zy7hgB9AAADawJxAAEABgACAAAAAAAAAAEAAAQG/wYAAAPoAH0AfQNrAAEAAAAAAAAAAAAAAAAAAAACAAEAAAACAAoAAgAAAAAAAgAkAE4AjQAAAHsODAAAAAAABAM6ArwABQAAAooCWAAAAEsCigJYAAABXgAyAPoAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAVU5LTgCgADQANAQG/wYAAAPoAPoAAAABAAAAAAH0ArwAAAAgAAMCcQB9A+gAfQAAAAIAAAADAAAAFAADAAEAAAAUAAQAIAAAAAQABAABAAAANP//AAAANP///80AAQAAAACwACwgsABVWEVZICBLuAAOUUuwBlNaWLA0G7AoWWBmIIpVWLACJWG5CAAIAGNjI2IbISGwAFmwAEMjRLIAAQBDYEItsAEssCBgZi2wAiwjISMhLbADLCBkswMUFQBCQ7ATQyBgYEKxAhRDQrElA0OwAkNUeCCwDCOwAkNDYWSwBFB4sgICAkNgQrAhZRwhsAJDQ7IOFQFCHCCwAkMjQrITARNDYEIjsABQWGVZshYBAkNgQi2wBCywAyuwFUNYIyEjIbAWQ0MjsABQWGVZGyBkILDAULAEJlqyKAENQ0VjRbAGRVghsAMlWVJbWCEjIRuKWCCwUFBYIbBAWRsgsDhQWCGwOFlZILEBDUNFY0VhZLAoUFghsQENQ0VjRSCwMFBYIbAwWRsgsMBQWCBmIIqKYSCwClBYYBsgsCBQWCGwCmAbILA2UFghsDZgG2BZWVkbsAIlsAxDY7AAUliwAEuwClBYIbAMQxtLsB5QWCGwHkthuBAAY7AMQ2O4BQBiWVlkYVmwAStZWSOwAFBYZVlZIGSwFkMjQlktsAUsIEUgsAQlYWQgsAdDUFiwByNCsAgjQhshIVmwAWAtsAYsIyEjIbADKyBksQdiQiCwCCNCsAZFWBuxAQ1DRWOxAQ1DsAJgRWOwBSohILAIQyCKIIqwASuxMAUlsAQmUVhgUBthUllYI1khWSCwQFNYsAErGyGwQFkjsABQWGVZLbAHLLAJQyuyAAIAQ2BCLbAILLAJI0IjILAAI0JhsAJiZrABY7ABYLAHKi2wCSwgIEUgsA5DY7gEAGIgsABQWLBAYFlmsAFjYESwAWAtsAossgkOAENFQiohsgABAENgQi2wCyywAEMjRLIAAQBDYEItsAwsICBFILABKyOwAEOwBCVgIEWKI2EgZCCwIFBYIbAAG7AwUFiwIBuwQFlZI7AAUFhlWbADJSNhRESwAWAtsA0sICBFILABKyOwAEOwBCVgIEWKI2EgZLAkUFiwABuwQFkjsABQWGVZsAMlI2FERLABYC2wDiwgsAAjQrMNDAADRVBYIRsjIVkqIS2wDyyxAgJFsGRhRC2wECywAWAgILAPQ0qwAFBYILAPI0JZsBBDSrAAUlggsBAjQlktsBEsILAQYmawAWMguAQAY4ojYbARQ2AgimAgsBEjQiMtsBIsS1RYsQRkRFkksA1lI3gtsBMsS1FYS1NYsQRkRFkbIVkksBNlI3gtsBQssQASQ1VYsRISQ7ABYUKwEStZsABDsAIlQrEPAiVCsRACJUKwARYjILADJVBYsQEAQ2CwBCVCioogiiNhsBAqISOwAWEgiiNhsBAqIRuxAQBDYLACJUKwAiVhsBAqIVmwD0NHsBBDR2CwAmIgsABQWLBAYFlmsAFjILAOQ2O4BABiILAAUFiwQGBZZrABY2CxAAATI0SwAUOwAD6yAQEBQ2BCLbAVLACxAAJFVFiwEiNCIEWwDiNCsA0jsAJgQiBgtxgYAQARABMAQkJCimAgsBQjQrABYbEUCCuwiysbIlktsBYssQAVKy2wFyyxARUrLbAYLLECFSstsBkssQMVKy2wGiyxBBUrLbAbLLEFFSstsBwssQYVKy2wHSyxBxUrLbAeLLEIFSstsB8ssQkVKy2wKywjILAQYmawAWOwBmBLVFgjIC6wAV0bISFZLbAsLCMgsBBiZrABY7AWYEtUWCMgLrABcRshIVktsC0sIyCwEGJmsAFjsCZgS1RYIyAusAFyGyEhWS2wICwAsA8rsQACRVRYsBIjQiBFsA4jQrANI7ACYEIgYLABYbUYGAEAEQBCQopgsRQIK7CLKxsiWS2wISyxACArLbAiLLEBICstsCMssQIgKy2wJCyxAyArLbAlLLEEICstsCYssQUgKy2wJyyxBiArLbAoLLEHICstsCkssQggKy2wKiyxCSArLbAuLCA8sAFgLbAvLCBgsBhgIEMjsAFgQ7ACJWGwAWCwLiohLbAwLLAvK7AvKi2wMSwgIEcgILAOQ2O4BABiILAAUFiwQGBZZrABY2AjYTgjIIpVWCBHICCwDkNjuAQAYiCwAFBYsEBgWWawAWNgI2E4GyFZLbAyLACxAAJFVFixDgZFQrABFrAxKrEFARVFWDBZGyJZLbAzLACwDyuxAAJFVFixDgZFQrABFrAxKrEFARVFWDBZGyJZLbA0LCA1sAFgLbA1LACxDgZFQrABRWO4BABiILAAUFiwQGBZZrABY7ABK7AOQ2O4BABiILAAUFiwQGBZZrABY7ABK7AAFrQAAAAAAEQ+IzixNAEVKiEtsDYsIDwgRyCwDkNjuAQAYiCwAFBYsEBgWWawAWNgsABDYTgtsDcsLhc8LbA4LCA8IEcgsA5DY7gEAGIgsABQWLBAYFlmsAFjYLAAQ2GwAUNjOC2wOSyxAgAWJSAuIEewACNCsAIlSYqKRyNHI2EgWGIbIVmwASNCsjgBARUUKi2wOiywABawFyNCsAQlsAQlRyNHI2GxDABCsAtDK2WKLiMgIDyKOC2wOyywABawFyNCsAQlsAQlIC5HI0cjYSCwBiNCsQwAQrALQysgsGBQWCCwQFFYswQgBSAbswQmBRpZQkIjILAKQyCKI0cjRyNhI0ZgsAZDsAJiILAAUFiwQGBZZrABY2AgsAErIIqKYSCwBENgZCOwBUNhZFBYsARDYRuwBUNgWbADJbACYiCwAFBYsEBgWWawAWNhIyAgsAQmI0ZhOBsjsApDRrACJbAKQ0cjRyNhYCCwBkOwAmIgsABQWLBAYFlmsAFjYCMgsAErI7AGQ2CwASuwBSVhsAUlsAJiILAAUFiwQGBZZrABY7AEJmEgsAQlYGQjsAMlYGRQWCEbIyFZIyAgsAQmI0ZhOFktsDwssAAWsBcjQiAgILAFJiAuRyNHI2EjPDgtsD0ssAAWsBcjQiCwCiNCICAgRiNHsAErI2E4LbA+LLAAFrAXI0KwAyWwAiVHI0cjYbAAVFguIDwjIRuwAiWwAiVHI0cjYSCwBSWwBCVHI0cjYbAGJbAFJUmwAiVhuQgACABjYyMgWGIbIVljuAQAYiCwAFBYsEBgWWawAWNgIy4jICA8ijgjIVktsD8ssAAWsBcjQiCwCkMgLkcjRyNhIGCwIGBmsAJiILAAUFiwQGBZZrABYyMgIDyKOC2wQCwjIC5GsAIlRrAXQ1hQG1JZWCA8WS6xMAEUKy2wQSwjIC5GsAIlRrAXQ1hSG1BZWCA8WS6xMAEUKy2wQiwjIC5GsAIlRrAXQ1hQG1JZWCA8WSMgLkawAiVGsBdDWFIbUFlYIDxZLrEwARQrLbBDLLA6KyMgLkawAiVGsBdDWFAbUllYIDxZLrEwARQrLbBELLA7K4ogIDywBiNCijgjIC5GsAIlRrAXQ1hQG1JZWCA8WS6xMAEUK7AGQy6wMCstsEUssAAWsAQlsAQmICAgRiNHYbAMI0IuRyNHI2GwC0MrIyA8IC4jOLEwARQrLbBGLLEKBCVCsAAWsAQlsAQlIC5HI0cjYSCwBiNCsQwAQrALQysgsGBQWCCwQFFYswQgBSAbswQmBRpZQkIjIEewBkOwAmIgsABQWLBAYFlmsAFjYCCwASsgiophILAEQ2BkI7AFQ2FkUFiwBENhG7AFQ2BZsAMlsAJiILAAUFiwQGBZZrABY2GwAiVGYTgjIDwjOBshICBGI0ewASsjYTghWbEwARQrLbBHLLEAOisusTABFCstsEgssQA7KyEjICA8sAYjQiM4sTABFCuwBkMusDArLbBJLLAAFSBHsAAjQrIAAQEVFBMusDYqLbBKLLAAFSBHsAAjQrIAAQEVFBMusDYqLbBLLLEAARQTsDcqLbBMLLA5Ki2wTSywABZFIyAuIEaKI2E4sTABFCstsE4ssAojQrBNKy2wTyyyAABGKy2wUCyyAAFGKy2wUSyyAQBGKy2wUiyyAQFGKy2wUyyyAABHKy2wVCyyAAFHKy2wVSyyAQBHKy2wViyyAQFHKy2wVyyzAAAAQystsFgsswABAEMrLbBZLLMBAABDKy2wWiyzAQEAQystsFssswAAAUMrLbBcLLMAAQFDKy2wXSyzAQABQystsF4sswEBAUMrLbBfLLIAAEUrLbBgLLIAAUUrLbBhLLIBAEUrLbBiLLIBAUUrLbBjLLIAAEgrLbBkLLIAAUgrLbBlLLIBAEgrLbBmLLIBAUgrLbBnLLMAAABEKy2waCyzAAEARCstsGksswEAAEQrLbBqLLMBAQBEKy2wayyzAAABRCstsGwsswABAUQrLbBtLLMBAAFEKy2wbiyzAQEBRCstsG8ssQA8Ky6xMAEUKy2wcCyxADwrsEArLbBxLLEAPCuwQSstsHIssAAWsQA8K7BCKy2wcyyxATwrsEArLbB0LLEBPCuwQSstsHUssAAWsQE8K7BCKy2wdiyxAD0rLrEwARQrLbB3LLEAPSuwQCstsHgssQA9K7BBKy2weSyxAD0rsEIrLbB6LLEBPSuwQCstsHsssQE9K7BBKy2wfCyxAT0rsEIrLbB9LLEAPisusTABFCstsH4ssQA+K7BAKy2wfyyxAD4rsEErLbCALLEAPiuwQistsIEssQE+K7BAKy2wgiyxAT4rsEErLbCDLLEBPiuwQistsIQssQA/Ky6xMAEUKy2whSyxAD8rsEArLbCGLLEAPyuwQSstsIcssQA/K7BCKy2wiCyxAT8rsEArLbCJLLEBPyuwQSstsIossQE/K7BCKy2wiyyyCwADRVBYsAYbsgQCA0VYIyEbIVlZQiuwCGWwAyRQeLEFARVFWDBZLQBLuADIUlixAQGOWbABuQgACABjcLEAB0KzAB4CACqxAAdCtSMEEQoCCiqxAAdCtScCGwYCCiqxAAlCuwkABIAAAgALKrEAC0K7AEAAwAACAAsquQADAABEsSQBiFFYsECIWLkAAwBkRLEoAYhRWLgIAIhYuQADAABEWRuxJwGIUVi6CIAAAQRAiGNUWLkAAwAARFlZWVlZtSUCFQYCDiq4Af+FsASNsQIARLMFZAYAREQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPoA+gF3AF0AggCCAXcAXQJxAAACcQJxAAAAAAJxAAACcQJxAAAAAAAYABgAGAAYAnEAfQJxAH0AAAAAACgAOwAAAAIAfQAAAfQCcQADAAcAKkAnAAAAAwIAA2cAAgEBAlcAAgIBXwQBAQIBTwAABwYFBAADAAMRBQYXKzMRIREnMxEjfQF3+n19AnH9j30BdwAAAQB9AAADawJxAAkAADcRMxUzNTMRIzV9+vr6+voBd/r6/Y/6AAAAAAAAAgAeAAMAAQQJAAEAFAAAAAMAAQQJAAIACAAUAFMAaQBsAGsAcwBjAHIAZQBlAG4AQgBvAGwAZAAAAAMAAAAAAAD/nAAyAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAB//8ADwABAAAACgAcAB4AAURGTFQACAAEAAAAAP//AAAAAAAAAAEAAAAKABwAHgABREZMVAAIAAQAAAAA//8AAAAAAAA=) format('truetype');unicode-range:U+34}
 :root{--pink:#ff5c8a;--pinkd:#c93d6a;--ink:#3a2834;--out:#4a2e3c;--cream:#fff1f4;--depth:#e8a9bd;--bg1:#ffd6e2;--bg2:#ffc6d6;--gold:#ffc94a}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{margin:0;height:100%;background:#f7b8cb;overflow:hidden;overscroll-behavior:none}
@@ -145,6 +147,18 @@ img,.px{image-rendering:pixelated}
 #dailyIcon{width:64px;height:64px;flex:none;background-image:var(--cal);background-size:3100% 1200%;image-rendering:pixelated}
 #dailyTop b{font-size:14px;color:var(--pinkd)}
 #dailyTop span{display:block;font-size:11px;line-height:1.5;margin-top:4px}
+#lvGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;padding:4px 2px 10px}
+.lv{position:relative;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:17px;font-weight:700;
+ background:var(--cream);border:2px solid var(--out);border-radius:8px;box-shadow:0 4px 0 var(--depth);color:var(--pinkd)}
+.lv:active{transform:translateY(3px)}
+.lv .st{display:flex;gap:1px;height:9px}
+.lv .st img{width:9px;height:9px}
+.lv .st img.no{filter:grayscale(1) opacity(.3)}
+.lv.cur{background:linear-gradient(#ff7fa3 0 42%,var(--pink) 42%);color:#fff;box-shadow:0 4px 0 var(--pinkd);text-shadow:0 2px 0 var(--pinkd);animation:curp .7s ease-in-out infinite alternate}
+@keyframes curp{to{transform:translateY(-3px)}}
+.lv.lock{background:#f3d3dd;color:#c79aae;box-shadow:0 4px 0 #e2b6c6;border-color:#b58a9c}
+.lv.lock img{width:12px;height:14px;opacity:.55}
+.lv .nw{position:absolute;top:-6px;right:-5px;width:14px;height:14px;border-radius:50%;background:var(--gold);border:2px solid var(--out)}
 #fx{position:absolute;inset:0;z-index:60;pointer-events:none;width:100%;height:100%}
 .tog{display:flex;justify-content:space-between;align-items:center;font-size:14px;padding:10px 4px}
 .sw{width:58px;height:30px;border:2px solid var(--out);border-radius:16px;background:#ddd;position:relative}
@@ -195,6 +209,11 @@ img,.px{image-rendering:pixelated}
   <div class="hdr"><button class="box hbtn btn back"><img class="homeI" alt=""></button><div class="box htitle"><b>GATOS</b><span id="catCount">1 / 40</span></div><div style="width:44px"></div></div>
   <div class="box" id="favBar"><span>FAVORITO:</span><b id="favName" class="pinktxt"></b></div>
   <div class="scroll" id="catList"></div>
+</section>
+
+<section class="screen" id="levels">
+  <div class="hdr"><button class="box hbtn btn back"><img class="homeI" alt=""></button><div class="box htitle"><b>NIVELES</b><span id="lvCount"></span></div><div style="width:44px"></div></div>
+  <div class="scroll"><p class="note">Toca un nivel superado para repetirlo. El punto dorado marca los niveles que traen un gato nuevo.</p><div id="lvGrid"></div></div>
 </section>
 
 <section class="screen" id="daily">
@@ -624,6 +643,18 @@ function openCos(c){
   fill($('#cLazo'),LAZOS,1,'l',S.owned.includes(c*4+1),`Consigue a ${COATS[c]} · Lazo para cambiarle el color.`);
   fill($('#cAcc'),ACCS,0,'a',S.owned.includes(c*4),`Consigue a ${COATS[c]} · Clásico para ponerle accesorios.`);
   ov('ovCos',true)}
+/* ---------- level select ---------- */
+function renderLevels(){
+  const done=Math.min(S.level-1,NLV);$('#lvCount').textContent=`${done} / ${NLV}`;
+  const g=$('#lvGrid');g.innerHTML='';let cur=null;
+  for(let l=1;l<=NLV;l++){const b=document.createElement('button'),st=S.stars[l]||0,isCur=l===S.level,lock=l>S.level;
+    b.className='lv'+(isCur?' cur':lock?' lock':'');
+    b.innerHTML=`<span>${l}</span>`+(lock?`<img src="${A.i_lock}" alt="">`:isCur?'':`<span class="st">${[0,1,2].map(i=>`<img class="${i<st?'':'no'}" src="${A.i_star}" alt="">`).join('')}</span>`)
+      +(INTRO[l]!==undefined&&!S.owned.includes(INTRO[l])?'<i class="nw"></i>':'');
+    b.onclick=()=>{if(lock){sfx.bad();return}sfx.ui();playLevel(l)};
+    if(isCur)cur=b;g.appendChild(b)}
+  show('levels');
+  const sc=g.parentElement;sc.scrollTop=cur?Math.max(0,cur.offsetTop-sc.clientHeight/2):sc.scrollHeight}
 /* ---------- daily ---------- */
 function renderDaily(){
   const now=new Date(),k=dkey(),done=S.daily[k];
@@ -654,7 +685,7 @@ function renderAchs(){const a=achs();$('#achCount').textContent=`${a.filter(x=>x
 
 /* ---------- wiring ---------- */
 const on=(s,f)=>$(s).addEventListener('click',()=>{f()});
-on('#play',()=>{sfx.ui();playLevel(S.level)});
+on('#play',()=>{sfx.ui();renderLevels()});
 on('#bDaily',()=>{sfx.ui();renderDaily();show('daily')});
 on('#bCats',()=>{sfx.ui();renderCats();show('cats')});
 on('#bAch',()=>{sfx.ui();renderAchs();show('achs')});
