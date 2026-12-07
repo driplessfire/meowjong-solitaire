@@ -230,6 +230,10 @@ img,.px{image-rendering:pixelated}
     <div class="sect" style="margin-top:2px">GRATIS</div><div id="shopFree"></div>
     <div class="sect">CON CASCABELES</div><div id="shopGrid"></div>
     <div class="sect">GATOS NUEVOS</div><div id="shopCats"></div>
+    <div id="shopAds" style="display:none"><div class="sect">ANUNCIOS</div>
+      <button class="big alt btn" id="adBells" style="margin-top:0">VER ANUNCIO: +15 CASCABELES</button>
+      <button class="big btn" id="buyNoAds">QUITAR ANUNCIOS</button>
+      <p class="note" id="noAdsNote"></p></div>
     <p class="note">Ganas cascabeles al superar niveles (5 por estrella, y 10 más la primera vez) y con el desafío diario. Lo que consigas aquí se pone desde el botón Cosméticos de cada gato en el álbum. Los gatos nuevos se unen a tu álbum y sus fichas empiezan a salir en los niveles.</p>
   </div>
 </section>
@@ -276,6 +280,7 @@ img,.px{image-rendering:pixelated}
   <p id="sTxt">No quedan parejas libres.</p>
   <button class="big btn" id="sShuf">BARAJAR</button>
   <button class="big alt btn" id="sUndo">DESHACER</button>
+  <button class="big alt btn" id="sAd" style="display:none">VER ANUNCIO: +1 BARAJADA</button>
   <button class="big alt btn" id="sRestart">REINICIAR</button>
 </div></div>
 
@@ -284,6 +289,7 @@ img,.px{image-rendering:pixelated}
   <div class="tog"><span>SONIDO</span><button class="sw" id="swSound"></button></div>
   <div class="tog" id="togVib"><span>VIBRACIÓN</span><button class="sw" id="swVib"></button></div>
   <div class="ver" id="noVib" style="display:none;text-align:center;margin:-4px 0 8px">VIBRACIÓN NO DISPONIBLE EN ESTE DISPOSITIVO</div>
+  <button class="big alt btn" id="setNoAds" style="display:none">QUITAR ANUNCIOS</button>
   <button class="big alt btn" id="setReset">BORRAR PROGRESO</button>
   <button class="big btn" id="setClose">CERRAR</button>
   <div class="ver" id="verS" style="text-align:center;margin-top:10px"></div>
@@ -318,7 +324,7 @@ const A={"atlas": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAADRoAAACUCAYAAAB
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const root=document.documentElement;
 root.style.setProperty('--atlas',`url(${A.atlas})`);root.style.setProperty('--cal',`url(${A.cal})`);
-const VERSION='1.3.0';$('#verM').textContent='v'+VERSION;$('#verS').textContent='MEOWJONG SOLITAIRE v'+VERSION;
+const VERSION='1.4.0';$('#verM').textContent='v'+VERSION;$('#verS').textContent='MEOWJONG SOLITAIRE v'+VERSION;
 $('#logo').src=A.logo;$('#coinIc').src=A.i_bell;$('#balIc').src=A.i_bell;$('#gearIc').src=A.i_gear;$('#flameIc').src=A.i_flame;$('#homeIc').src=A.i_home;
 $$('.homeI').forEach(e=>e.src=A.i_home);
 $('#icCollar').style.backgroundImage=`url(${A.collar})`;$('#icTrophy').style.backgroundImage=`url(${A.trophy})`;
@@ -469,6 +475,30 @@ const dkey=(d=new Date())=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.get
 function streakNow(){let d=new Date(),n=0;if(!S.daily[dkey(d)])d.setDate(d.getDate()-1);while(S.daily[dkey(d)]){n++;d.setDate(d.getDate()-1)}return n}
 
 /* ---------- sound ---------- */
+/* ---------- ads (inert until ADS.client is filled in) ----------
+   Google AdSense "H5 Games Ads" (Ad Placement API). Nothing is loaded and no ad button is shown while client is ''.
+   client:  AdSense publisher id, 'ca-pub-…'            test: true = Google test ads only
+   payUrl:  checkout link for the one-time "no ads" purchase (e.g. a Stripe Payment Link)
+   unlock:  secret word; the checkout must send the buyer back to  <game url>?sinanuncios=<unlock>
+   price:   text shown on the button, e.g. '2,99 €' */
+const ADS={client:'',test:true,payUrl:'',unlock:'',price:'',every:3,minLevel:4};
+const adsOn=()=>!!ADS.client&&location.protocol.startsWith('http');
+let adBreak=()=>{},adReady=false,winsSinceAd=0;
+if(adsOn()){const sc=document.createElement('script');sc.async=true;sc.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js';
+  sc.setAttribute('data-ad-client',ADS.client);sc.setAttribute('data-ad-frequency-hint','120s');if(ADS.test)sc.setAttribute('data-adbreak-test','on');
+  sc.onload=()=>{adReady=true};document.head.appendChild(sc);
+  window.adsbygoogle=window.adsbygoogle||[];adBreak=o=>window.adsbygoogle.push(o);
+  window.adsbygoogle.push({preloadAdBreaks:'on',sound:'on'})}
+// full-screen ad between levels: never for buyers, never in the first levels, at most one every ADS.every wins
+function interstitial(then){if(!adsOn()||!adReady||S.noAds||!G||G.mode!=='level'||G.level<ADS.minLevel||++winsSinceAd<ADS.every){then();return}
+  winsSinceAd=0;let done=false;const go=()=>{if(!done){done=true;then()}};setTimeout(go,4000);
+  adBreak({type:'next',name:'entre_niveles',adBreakDone:go})}
+// optional rewarded ad: the player chooses to watch it; give() runs only if it was watched to the end
+function rewarded(name,give){if(!adsOn()||!adReady){sfx.bad();return}
+  adBreak({type:'reward',name,beforeReward:show=>show(),adViewed:()=>{give();save()},adDismissed:()=>{},adBreakDone:()=>{}})}
+function checkUnlock(){try{const q=new URLSearchParams(location.search).get('sinanuncios');
+  if(q&&ADS.unlock&&q===ADS.unlock){S.noAds=true;save();history.replaceState(null,'',location.pathname)}}catch(e){}}
+checkUnlock();
 let AC=null;
 function tone(f,t0,dur,type='square',vol=.06){if(!S.sound||!AC)return;const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;
   const t=AC.currentTime+t0;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+dur+.02)}
@@ -613,6 +643,7 @@ function stuck(force){if(!G||G.over||(!force&&findPair()))return;
   $('#sTxt').textContent=can?`No quedan parejas libres. Baraja las fichas para seguir (te quedan ${G.shuf}).`
     :G.shuf>0?'Las fichas que quedan están unas encima de otras y barajar no puede arreglarlo, así que no gastas barajada. '+(un?'Deshaz jugadas o reinicia.':'Reinicia el nivel.')
     :'No quedan parejas libres ni barajadas. '+(un?'Deshaz jugadas o reinicia.':'Reinicia el nivel.');
+  $('#sAd').style.display=adsOn()&&adReady&&!G.shuf&&solvedShuffle()?'':'none';
   $('#sShuf').style.display=can?'':'none';$('#sUndo').style.display=un?'':'none';ov('ovStuck',true)}
 function undo(){if(!G||G.over||!G.hist.length){sfx.bad();return}clearHint();
   if(G.sel){G.sel.el.classList.remove('sel');G.sel=null}
@@ -662,7 +693,9 @@ const again=()=>G.mode==='daily'?playDaily():playLevel(G.level);
 function catTab(shop){$('#tabAlbum').classList.toggle('on',!shop);$('#tabShop').classList.toggle('on',shop);
   $('#favBar').style.display=shop?'none':'flex';$('#catList').style.display=shop?'none':'block';$('#bal').style.display=shop?'flex':'none';$('#shopList').style.display=shop?'block':'none';
   if(shop)renderShop();else renderCats()}
-function renderShop(){$('#balN').textContent=S.bells;const free=$('#shopFree'),paid=$('#shopGrid');free.innerHTML='';paid.innerHTML='';
+function renderShop(){$('#balN').textContent=S.bells;
+  $('#shopAds').style.display=adsOn()?'':'none';$('#buyNoAds').style.display=ADS.payUrl?'':'none';$('#buyNoAds').textContent=S.noAds?'SIN ANUNCIOS: YA LO TIENES':'QUITAR ANUNCIOS'+(ADS.price?' · '+ADS.price:'');$('#buyNoAds').classList.toggle('off',!!S.noAds);
+  $('#noAdsNote').textContent=S.noAds?'Gracias por apoyar el juego. Los anuncios con premio siguen siendo opcionales.':'Un solo pago quita para siempre los anuncios entre niveles. Los anuncios con premio son siempre opcionales.';const free=$('#shopFree'),paid=$('#shopGrid');free.innerHTML='';paid.innerHTML='';
   SHOP.forEach(([id,nm,v,cost])=>{const c=id==='negro'?0:id==='blanco'?1:(S.fav<40?S.fav>>2:9),own=hasCos(id),poor=!own&&S.bells<cost;
     const d=document.createElement('div');d.className='box item';d.appendChild(mkTile(cosCol(c,v,id),2,'st',true));
     d.insertAdjacentHTML('beforeend',`<div class="nmi">${nm.toUpperCase()}</div><button class="price${own?' own':poor?' poor':''}">${own?'TUYO':cost?`<img src="${A.i_bell}" alt="">${cost}`:'GRATIS'}</button>`);
@@ -764,15 +797,19 @@ on('#bShuf',shuffle);on('#bHint',hint);on('#bUndo',undo);
 on('#bPause',()=>{sfx.ui();ov('ovPause',true)});on('#bRestart',()=>{sfx.ui();ov('ovPause',true)});
 on('#pGo',()=>ov('ovPause',false));on('#pRestart',()=>{ov('ovPause',false);again()});on('#pExit',()=>{ov('ovPause',false);save();G=null;show('menu')});
 on('#sShuf',()=>{ov('ovStuck',false);shuffle()});on('#sUndo',()=>{ov('ovStuck',false);undo()});on('#sRestart',()=>{ov('ovStuck',false);again()});
-on('#wNext',()=>{ov('ovWin',false);parts=[];if(G.mode==='daily'){G=null;show('menu')}else playLevel(G.level+1)});
+on('#wNext',()=>{ov('ovWin',false);parts=[];if(G.mode==='daily'){G=null;show('menu')}else{const n=G.level+1;interstitial(()=>playLevel(n))}});
+on('#sAd',()=>rewarded('barajada_extra',()=>{if(G){G.shuf++;hud();ov('ovStuck',false);stuck(true)}}));
+on('#adBells',()=>rewarded('cascabeles',()=>{S.bells+=15;renderShop()}));
+const buyNoAds=()=>{if(S.noAds||!ADS.payUrl){sfx.bad();return}sfx.ui();location.href=ADS.payUrl};
+on('#buyNoAds',buyNoAds);on('#setNoAds',buyNoAds);
 on('#wAgain',()=>{ov('ovWin',false);parts=[];again()});
 on('#howOk',()=>ov('ovHow',false));on('#iOk',()=>ov('ovInfo',false));on('#cOk',()=>{ov('ovCos',false);const b=$('#catList'),y=b.scrollTop;renderCats();b.scrollTop=y});
-on('#bGear',()=>{sfx.ui();$('#swSound').classList.toggle('on',S.sound);$('#swVib').classList.toggle('on',S.vib!==false);$('#togVib').style.display=canVib?'':'none';$('#noVib').style.display=canVib?'none':'block';$('#setReset').textContent='BORRAR PROGRESO';ov('ovSet',true)});
+on('#bGear',()=>{sfx.ui();$('#setNoAds').style.display=adsOn()&&ADS.payUrl&&!S.noAds?'':'none';$('#setNoAds').textContent='QUITAR ANUNCIOS'+(ADS.price?' · '+ADS.price:'');$('#swSound').classList.toggle('on',S.sound);$('#swVib').classList.toggle('on',S.vib!==false);$('#togVib').style.display=canVib?'':'none';$('#noVib').style.display=canVib?'none':'block';$('#setReset').textContent='BORRAR PROGRESO';ov('ovSet',true)});
 on('#swVib',()=>{S.vib=S.vib===false;$('#swVib').classList.toggle('on',S.vib);save();sfx.ui();buzz(25)});
 on('#swSound',()=>{S.sound=!S.sound;$('#swSound').classList.toggle('on',S.sound);save();sfx.ui()});
 on('#setClose',()=>ov('ovSet',false));
 on('#setReset',()=>{const b=$('#setReset');if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='¿SEGURO? TOCA OTRA VEZ';setTimeout(()=>{b.dataset.sure='';b.textContent='BORRAR PROGRESO'},3000);return}
-  b.dataset.sure='';S=fresh();save();ov('ovSet',false);renderMenu()});
+  b.dataset.sure='';{const na=S.noAds;S=fresh();if(na)S.noAds=true}save();ov('ovSet',false);renderMenu()});
 document.addEventListener('contextmenu',e=>e.preventDefault());
 window.__mj={get G(){return G},get S(){return S},LEVELS,SZ,INTRO,poolAt,lvInfo,SHAPES,expand,dealSolvable,facesFor,mulberry,isFree,findPair,grp,startGame};
 fxSize();renderMenu();
