@@ -54,6 +54,8 @@ img,.px{image-rendering:pixelated}
 .sq{position:relative;flex:1;max-width:120px;padding:12px 0 10px;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13px;color:var(--pinkd)}
 .sq .ic{width:64px;height:64px;background-size:100% 100%;image-rendering:pixelated}
 .badge{position:absolute;top:-10px;right:-8px;background:var(--pink);color:#fff;border:2px solid var(--out);border-radius:6px;min-width:24px;height:22px;font-size:13px;display:grid;place-items:center;box-shadow:0 2px 0 var(--pinkd)}
+.ver{font-size:10px;color:var(--pinkd);opacity:.7;letter-spacing:1px}
+#verM{position:absolute;right:10px;bottom:6px}
 #streak{margin-top:22px;padding:8px 18px;font-size:13px;color:var(--pinkd);display:flex;gap:10px;align-items:center}
 #streak img{width:14px;height:14px}
 
@@ -196,6 +198,7 @@ img,.px{image-rendering:pixelated}
     <button class="box sq btn" id="bAch"><div class="ic" id="icTrophy"></div>LOGROS</button>
   </div>
   <div class="box" id="streak"><img id="flameIc" alt=""><span id="streakTxt"></span></div>
+  <div class="ver" id="verM"></div>
 </section>
 
 <section class="screen" id="game">
@@ -280,6 +283,7 @@ img,.px{image-rendering:pixelated}
   <div class="tog"><span>SONIDO</span><button class="sw" id="swSound"></button></div>
   <button class="big alt btn" id="setReset">BORRAR PROGRESO</button>
   <button class="big btn" id="setClose">CERRAR</button>
+  <div class="ver" id="verS" style="text-align:center;margin-top:10px"></div>
 </div></div>
 
 <div class="ov" id="ovCos"><div class="card">
@@ -311,6 +315,7 @@ const A={"atlas": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAADEoAAACUCAYAAAA
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const root=document.documentElement;
 root.style.setProperty('--atlas',`url(${A.atlas})`);root.style.setProperty('--cal',`url(${A.cal})`);
+const VERSION='1.0.0';$('#verM').textContent='v'+VERSION;$('#verS').textContent='MEOWJONG SOLITAIRE v'+VERSION;
 $('#logo').src=A.logo;$('#coinIc').src=A.i_bell;$('#balIc').src=A.i_bell;$('#gearIc').src=A.i_gear;$('#flameIc').src=A.i_flame;$('#homeIc').src=A.i_home;
 $$('.homeI').forEach(e=>e.src=A.i_home);
 $('#icCollar').style.backgroundImage=`url(${A.collar})`;$('#icTrophy').style.backgroundImage=`url(${A.trophy})`;
