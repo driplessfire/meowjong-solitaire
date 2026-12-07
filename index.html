@@ -290,6 +290,7 @@ img,.px{image-rendering:pixelated}
   <div class="tog" id="togVib"><span>VIBRACIÓN</span><button class="sw" id="swVib"></button></div>
   <div class="ver" id="noVib" style="display:none;text-align:center;margin:-4px 0 8px">VIBRACIÓN NO DISPONIBLE EN ESTE DISPOSITIVO</div>
   <button class="big alt btn" id="setNoAds" style="display:none">QUITAR ANUNCIOS</button>
+  <button class="big alt btn" id="setUnlock">DESBLOQUEAR TODO</button>
   <button class="big alt btn" id="setReset">BORRAR PROGRESO</button>
   <button class="big btn" id="setClose">CERRAR</button>
   <div class="ver" id="verS" style="text-align:center;margin-top:10px"></div>
@@ -324,7 +325,7 @@ const A={"atlas": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAADRoAAACUCAYAAAB
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const root=document.documentElement;
 root.style.setProperty('--atlas',`url(${A.atlas})`);root.style.setProperty('--cal',`url(${A.cal})`);
-const VERSION='1.4.0';$('#verM').textContent='v'+VERSION;$('#verS').textContent='MEOWJONG SOLITAIRE v'+VERSION;
+const VERSION='1.4.1';$('#verM').textContent='v'+VERSION;$('#verS').textContent='MEOWJONG SOLITAIRE v'+VERSION;
 $('#logo').src=A.logo;$('#coinIc').src=A.i_bell;$('#balIc').src=A.i_bell;$('#gearIc').src=A.i_gear;$('#flameIc').src=A.i_flame;$('#homeIc').src=A.i_home;
 $$('.homeI').forEach(e=>e.src=A.i_home);
 $('#icCollar').style.backgroundImage=`url(${A.collar})`;$('#icTrophy').style.backgroundImage=`url(${A.trophy})`;
@@ -749,7 +750,7 @@ function openCos(c){
 function renderLevels(){
   const done=Math.min(S.level-1,NLV);$('#lvCount').textContent=`${done} / ${NLV}`;
   const g=$('#lvGrid');g.innerHTML='';let cur=null;
-  for(let l=1;l<=NLV;l++){const b=document.createElement('button'),st=S.stars[l]||0,isCur=l===S.level,lock=l>S.level;
+  for(let l=1;l<=NLV;l++){const b=document.createElement('button'),st=S.stars[l]||0,isCur=l===S.level,lock=l>S.level&&!S.unlockAll;
     b.className='lv'+(isCur?' cur':lock?' lock':'');
     b.innerHTML=`<span>${l}</span>`+(lock?`<img src="${A.i_lock}" alt="">`:isCur?'':`<span class="st">${[0,1,2].map(i=>`<img class="${i<st?'':'no'}" src="${A.i_star}" alt="">`).join('')}</span>`)
       +(INTRO[l]!==undefined&&!S.owned.includes(INTRO[l])?'<i class="nw"></i>':'');
@@ -804,10 +805,13 @@ const buyNoAds=()=>{if(S.noAds||!ADS.payUrl){sfx.bad();return}sfx.ui();location.
 on('#buyNoAds',buyNoAds);on('#setNoAds',buyNoAds);
 on('#wAgain',()=>{ov('ovWin',false);parts=[];again()});
 on('#howOk',()=>ov('ovHow',false));on('#iOk',()=>ov('ovInfo',false));on('#cOk',()=>{ov('ovCos',false);const b=$('#catList'),y=b.scrollTop;renderCats();b.scrollTop=y});
-on('#bGear',()=>{sfx.ui();$('#setNoAds').style.display=adsOn()&&ADS.payUrl&&!S.noAds?'':'none';$('#setNoAds').textContent='QUITAR ANUNCIOS'+(ADS.price?' · '+ADS.price:'');$('#swSound').classList.toggle('on',S.sound);$('#swVib').classList.toggle('on',S.vib!==false);$('#togVib').style.display=canVib?'':'none';$('#noVib').style.display=canVib?'none':'block';$('#setReset').textContent='BORRAR PROGRESO';ov('ovSet',true)});
+on('#bGear',()=>{sfx.ui();$('#setUnlock').textContent=S.unlockAll?'TODO DESBLOQUEADO':'DESBLOQUEAR TODO';$('#setUnlock').classList.toggle('off',!!S.unlockAll);$('#setNoAds').style.display=adsOn()&&ADS.payUrl&&!S.noAds?'':'none';$('#setNoAds').textContent='QUITAR ANUNCIOS'+(ADS.price?' · '+ADS.price:'');$('#swSound').classList.toggle('on',S.sound);$('#swVib').classList.toggle('on',S.vib!==false);$('#togVib').style.display=canVib?'':'none';$('#noVib').style.display=canVib?'none':'block';$('#setReset').textContent='BORRAR PROGRESO';ov('ovSet',true)});
 on('#swVib',()=>{S.vib=S.vib===false;$('#swVib').classList.toggle('on',S.vib);save();sfx.ui();buzz(25)});
 on('#swSound',()=>{S.sound=!S.sound;$('#swSound').classList.toggle('on',S.sound);save();sfx.ui()});
 on('#setClose',()=>ov('ovSet',false));
+on('#setUnlock',()=>{const b=$('#setUnlock');if(S.unlockAll){sfx.bad();return}
+  if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='¿SEGURO? TOCA OTRA VEZ';setTimeout(()=>{b.dataset.sure='';b.textContent=S.unlockAll?'TODO DESBLOQUEADO':'DESBLOQUEAR TODO'},3000);return}
+  b.dataset.sure='';S.unlockAll=true;S.owned=[...Array(40).keys()];SHOP.forEach(x=>S.shop[x[0]]=true);SHOPCATS.forEach(x=>S.shop[x[0]]=true);save();sfx.win();b.textContent='TODO DESBLOQUEADO';b.classList.add('off');renderMenu()});
 on('#setReset',()=>{const b=$('#setReset');if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='¿SEGURO? TOCA OTRA VEZ';setTimeout(()=>{b.dataset.sure='';b.textContent='BORRAR PROGRESO'},3000);return}
   b.dataset.sure='';{const na=S.noAds;S=fresh();if(na)S.noAds=true}save();ov('ovSet',false);renderMenu()});
 document.addEventListener('contextmenu',e=>e.preventDefault());
