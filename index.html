@@ -46,17 +46,17 @@ img,.px{image-rendering:pixelated}
 #logo{width:min(110.9%,475px);max-width:none;flex-shrink:0;margin-top:min(3vh,24px);margin-bottom:-10px;filter:drop-shadow(0 3px 0 rgba(201,61,106,.18))}
 #pyr{position:relative;flex:1;min-height:150px;width:100%;display:grid;place-items:center}
 #pyrIn{position:relative}
-#play{width:min(80%,330px);background:linear-gradient(#ff7fa3 0 42%,var(--pink) 42%);border:2px solid var(--out);border-radius:10px;
- box-shadow:0 6px 0 var(--pinkd),0 7px 0 var(--out);color:#fff;padding:12px 0 10px;text-shadow:0 2px 0 var(--pinkd)}
-#play b{display:block;font-size:40px;line-height:1;letter-spacing:2px}
-#play span{font-size:14px}
-.trio{display:flex;gap:12px;width:100%;justify-content:center;margin-top:26px}
-.sq{position:relative;flex:1;max-width:120px;padding:12px 0 10px;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13px;color:var(--pinkd)}
-.sq .ic{width:64px;height:64px;background-size:100% 100%;image-rendering:pixelated}
+#play{width:min(62%,250px);background:linear-gradient(#ff7fa3 0 42%,var(--pink) 42%);border:2px solid var(--out);border-radius:10px;
+ box-shadow:0 6px 0 var(--pinkd),0 7px 0 var(--out);color:#fff;padding:9px 0 7px;text-shadow:0 2px 0 var(--pinkd)}
+#play b{display:block;font-size:30px;line-height:1;letter-spacing:2px}
+#play span{font-size:12px}
+.trio{display:flex;gap:12px;width:100%;justify-content:center;margin-top:22px}
+.sq{position:relative;flex:1;max-width:92px;padding:9px 0 7px;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:10px;color:var(--pinkd)}
+.sq .ic{width:48px;height:48px;background-size:100% 100%;image-rendering:pixelated}
 .badge{position:absolute;top:-10px;right:-8px;background:var(--pink);color:#fff;border:2px solid var(--out);border-radius:6px;min-width:24px;height:22px;font-size:13px;display:grid;place-items:center;box-shadow:0 2px 0 var(--pinkd)}
 .ver{font-size:10px;color:var(--pinkd);opacity:.7;letter-spacing:1px}
 #verM{position:absolute;right:10px;bottom:6px}
-#streak{margin-top:22px;padding:8px 18px;font-size:13px;color:var(--pinkd);display:flex;gap:10px;align-items:center}
+#streak{margin-top:16px;padding:8px 18px;font-size:13px;color:var(--pinkd);display:flex;gap:10px;align-items:center}
 #streak img{width:14px;height:14px}
 
 /* ---------- headers ---------- */
@@ -271,7 +271,7 @@ img,.px{image-rendering:pixelated}
 </div></div>
 
 <div class="ov" id="ovStuck"><div class="card">
-  <h2>¡SIN MOVIMIENTOS!</h2>
+  <h2>NO HAY MÁS MOVIMIENTOS</h2>
   <p id="sTxt">No quedan parejas libres.</p>
   <button class="big btn" id="sShuf">BARAJAR</button>
   <button class="big alt btn" id="sUndo">DESHACER</button>
@@ -317,7 +317,7 @@ const A={"atlas": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAADEoAAACUCAYAAAA
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const root=document.documentElement;
 root.style.setProperty('--atlas',`url(${A.atlas})`);root.style.setProperty('--cal',`url(${A.cal})`);
-const VERSION='1.1.1';$('#verM').textContent='v'+VERSION;$('#verS').textContent='MEOWJONG SOLITAIRE v'+VERSION;
+const VERSION='1.2.0';$('#verM').textContent='v'+VERSION;$('#verS').textContent='MEOWJONG SOLITAIRE v'+VERSION;
 $('#logo').src=A.logo;$('#coinIc').src=A.i_bell;$('#balIc').src=A.i_bell;$('#gearIc').src=A.i_gear;$('#flameIc').src=A.i_flame;$('#homeIc').src=A.i_home;
 $$('.homeI').forEach(e=>e.src=A.i_home);
 $('#icCollar').style.backgroundImage=`url(${A.collar})`;$('#icTrophy').style.backgroundImage=`url(${A.trophy})`;
@@ -350,6 +350,7 @@ const SHAPES=[
 {n:'Gran Gato',L:[[0,0,0,['XX....XX','XXX..XXX',...full(8,7),'.XXXXXX.']],[1,0,1,['XX....XX']],[1,2,4,full(6,6)],[2,1,1,['X.....X']],[2,4,6,full(4,4)],[3,3,7,['XX.XX']],[3,6,10,['XX']],[3,5,12,['X.X']],[4,4,7,['X..X']]]},
 {n:'Gran Pirámide',L:[[0,0,0,full(8,10)],[1,2,2,full(6,8)],[2,4,4,full(4,6)],[3,6,4,full(2,6)],[4,6,8,full(2,2)]]},
 {n:'Cesta',L:[[0,0,0,['XXX','XXX']],[1,1,1,['XX']]]},
+{n:'Manta',L:[[0,0,0,['XXXXXX','XXXXXX']]]},
 {n:'Cuna',L:[[0,0,0,['XXXX','XXXX']],[1,2,0,['XX','XX']]]},
 {n:'Lazo',L:[[0,0,0,['XX..XX','XXXXXX','XX..XX']],[1,4,2,['XX']],[1,0,1,['X....X']],[1,0,3,['X....X']]]},
 {n:'Hueso',L:[[0,0,0,['X.....X','XXXXXXX','XXXXXXX','X.....X']],[1,3,3,['XXXX']],[1,0,3,['X.....X']],[2,5,3,['XX']]]},
@@ -371,7 +372,7 @@ const SHAPES=[
 {n:'Escalera',L:[[0,0,0,full(8,4)],[1,0,0,full(6,4)],[2,0,0,full(4,4)],[3,0,0,full(2,4)]]},
 {n:'Dos Colinas',L:[[0,0,0,full(8,5)],[1,1,1,Array(4).fill('XXX.XXX')],[2,2,2,Array(3).fill('XX..XX')],[3,3,3,['X...X','X...X']]]},
 {n:'Fortaleza',L:[[0,0,0,['XXXXXXXX','XXXXXXXX','XXXXXXXX','XXX..XXX','XXX..XXX','XXXXXXXX','XXXXXXXX','XXXXXXXX']],[1,2,2,['XXXXXX','X....X','X....X','X....X','X....X','XXXXXX']],[1,0,0,['X......X']],[1,0,14,['X......X']],[2,0,0,['X......X']],[2,0,14,['X......X']],[2,2,2,['X....X']],[2,2,12,['X....X']]]},
-{n:'Muralla',L:[[0,0,0,full(8,4)],[1,0,0,full(8,4)],[2,0,0,full(8,4)],[3,0,0,Array(4).fill('X.X..X.X')]]},
+{n:'Muralla',L:[[0,0,0,full(8,4)],[1,0,0,full(8,4)],[2,0,0,Array(4).fill('X.X..X.X')]]},
 {n:'Gran Diamante',L:[[0,0,0,['...XX...','..XXXX..','.XXXXXX.',...full(8,4),'.XXXXXX.','..XXXX..','...XX...']],[1,0,2,['...XX...','..XXXX..',...Array(4).fill('.XXXXXX.'),'..XXXX..','...XX...']],[2,0,4,['...XX...',...Array(4).fill('..XXXX..'),'...XX...']],[3,0,6,Array(4).fill('...XX...')],[4,6,8,['XX','XX']]]},
 {n:'Coliseo',L:[[0,0,0,full(8,10)],[1,0,0,['XXXXXXXX',...Array(8).fill('X......X'),'XXXXXXXX']],[1,4,6,full(4,4)],[2,0,0,['XX....XX']],[2,0,18,['XX....XX']],[2,6,8,full(2,2)]]},
 {n:'Zigurat',L:[[0,0,0,full(8,9)],[1,2,2,full(6,7)],[2,4,4,full(4,5)],[3,6,6,full(2,3)]]},
@@ -397,11 +398,11 @@ const INTRO={};NEWC.forEach((c,i)=>INTRO[introLevel(i+1)]=c);
 const poolAt=l=>[...START,...NEWC.filter((c,i)=>introLevel(i+1)<=l)];
 const SZ=SHAPES.map(s=>expand(s).length),byName=n=>SHAPES.findIndex(s=>s.n===n);
 const LEVELS=(()=>{const out=[null],last=SHAPES.map(()=>-99),used=SHAPES.map(()=>0);
-  const first=['Cesta','Cuna','Cojín','Lazo','Caja'].map(byName),wave=[.95,1,.7,.88,.6];
+  const first=['Cesta','Manta','Cojín','Lazo','Caja'].map(byName),wave=[.95,1,.7,.88,.6];
   for(let i=1;i<=NLV;i++){let k;
     if(i<=5)k=first[i-1];else if(i===NLV)k=byName('Gran Pirámide');
     else{const w=wave[i%5],t=Math.max(26,(24+144*Math.pow((i-5)/195,.8))*(i<40?Math.max(w,.85):w));let best=1e9;
-      SHAPES.forEach((s,j)=>{if(SZ[j]<20)return;const sc=Math.abs(SZ[j]-t)/t-Math.min(i-last[j],30)*.02;if(sc<best){best=sc;k=j}})}
+      SHAPES.forEach((s,j)=>{if(SZ[j]<20||(s.n==='Corona Real'||s.n==='Muralla')&&i-last[j]<90)return;const sc=Math.abs(SZ[j]-t)/t-Math.min(i-last[j],30)*.02;if(sc<best){best=sc;k=j}})}
     out.push({k,flip:used[k]%4});last[k]=i;used[k]++}
   return out})();
 const lvInfo=l=>LEVELS[l<=NLV?l:101+((l*37)%100)];
@@ -513,7 +514,7 @@ function renderMenu(){
   $('#streakTxt').textContent=st>0?`RACHA: ${st} ${st===1?'DÍA':'DÍAS'} · MEJOR: ${S.best}`:`MEJOR RACHA: ${S.best} ${S.best===1?'DÍA':'DÍAS'}`;
   // pyramid of tiles with the favourite on top
   const box=$('#pyr'),inn=$('#pyrIn');inn.innerHTML='';
-  const h=box.clientHeight||200,s=Math.max(1.5,Math.min(2.5,Math.floor(h/112*4)/4));
+  const h=box.clientHeight||200,s=Math.max(1.5,Math.min(3.25,Math.floor((h-8)/109*4)/4,Math.floor(box.clientWidth/98*4)/4));
   const own=S.owned.filter(i=>i!==S.fav),rng=mulberry(S.fav*7+own.length);
   const pool=shuffleArr((own.length>=9?own:[...own,0,4,8,12,16,20,24,28,32,5,29,33].filter((v,i,a)=>a.indexOf(v)===i)),rng);
   let k=0;const W=4*24+2;
@@ -597,9 +598,16 @@ function match(a,b){
   if(!live().length){G.over=true;setTimeout(win,650)}
   else if(!findPair())setTimeout(stuck,700);
 }
-function stuck(){if(!G||G.over||findPair())return;
-  $('#sTxt').textContent=G.shuf?`No quedan parejas libres. Te quedan ${G.shuf} barajadas.`:'No quedan parejas libres ni barajadas. Deshaz jugadas o reinicia.';
-  $('#sShuf').classList.toggle('off',!G.shuf);$('#sUndo').classList.toggle('off',!G.hist.length);ov('ovStuck',true)}
+function livePairs(L){const by={};L.forEach(t=>{(by[grp(t.face)]=by[grp(t.face)]||[]).push(t.face)});
+  const pairs=[];for(const k in by){const a=by[k];for(let i=0;i+1<a.length;i+=2)pairs.push([a[i],a[i+1]])}return pairs}
+// a shuffle that always leaves a solvable board; null when no arrangement of the remaining tiles can be solved
+function solvedShuffle(){const L=live();return dealSolvable(L,livePairs(L),mulberry((Math.random()*1e9)|0),400)}
+function stuck(force){if(!G||G.over||(!force&&findPair()))return;
+  const can=G.shuf>0&&!!solvedShuffle(),un=G.hist.length>0;
+  $('#sTxt').textContent=can?`No quedan parejas libres. Baraja las fichas para seguir (te quedan ${G.shuf}).`
+    :G.shuf>0?'Las fichas que quedan están unas encima de otras y barajar no puede arreglarlo, así que no gastas barajada. '+(un?'Deshaz jugadas o reinicia.':'Reinicia el nivel.')
+    :'No quedan parejas libres ni barajadas. '+(un?'Deshaz jugadas o reinicia.':'Reinicia el nivel.');
+  $('#sShuf').style.display=can?'':'none';$('#sUndo').style.display=un?'':'none';ov('ovStuck',true)}
 function undo(){if(!G||G.over||!G.hist.length){sfx.bad();return}clearHint();
   if(G.sel){G.sel.el.classList.remove('sel');G.sel=null}
   const h=G.hist.pop();G.score=Math.max(0,G.score-h.pts);G.combo=0;S.pairs--;
@@ -611,12 +619,9 @@ function hint(){if(!G||G.over)return;if(!G.hints){sfx.bad();return}const p=findP
   G.hints--;G.usedHint++;p.forEach(t=>t.el.classList.add('hint'));sfx.ui();hud()}
 function shuffle(){if(!G||G.over)return;if(!G.shuf){sfx.bad();return}clearHint();
   if(G.sel){G.sel.el.classList.remove('sel');G.sel=null}
-  const L=live(),by={};L.forEach(t=>{(by[grp(t.face)]=by[grp(t.face)]||[]).push(t.face)});
-  const pairs=[];for(const k in by){const a=by[k];for(let i=0;i+1<a.length;i+=2)pairs.push([a[i],a[i+1]])}
-  const rng=mulberry((Math.random()*1e9)|0);let m=dealSolvable(L,pairs,rng,200);
-  if(!m){ // structurally unsolvable: mix anyway so at least it changes
-    m=new Map();const fl=shuffleArr(pairs.flat(),rng);L.forEach((t,i)=>m.set(t,fl[i]))}
-  G.shuf--;G.usedShuf++;G.hist=[];sfx.shuf();
+  const L=live(),m=solvedShuffle();
+  if(!m){sfx.bad();stuck(true);return} // cannot be saved by shuffling: do not spend it
+  G.shuf--;G.usedShuf++;sfx.shuf();
   L.forEach((t,i)=>{t.face=m.get(t);const el=t.el;
     el.animate([{transform:'scaleX(1)'},{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:320,delay:(i%12)*18});
     setTimeout(()=>el.style.setProperty('--i',spr(t.face)),160+(i%12)*18)});
