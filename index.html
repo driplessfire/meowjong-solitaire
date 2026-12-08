@@ -78,7 +78,7 @@ html[lang=ja] body,html[lang=ko] body,html[lang=zh] body{font-family:'Silkscreen
 /* ---------- game ---------- */
 #boardWrap{position:relative;flex:1;min-height:0;isolation:isolate;z-index:0}
 #board{position:absolute;left:50%;top:50%}
-#board .tile{will-change:transform;transition:transform .12s}
+#board .tile{will-change:transform;transition:transform .12s;filter:drop-shadow(calc(2px*var(--s)) calc(3px*var(--s)) 0 rgba(96,32,64,.34))}
 #board .tile.sel{transform:translateY(calc(-3px*var(--s)))}
 #board .tile.hint{animation:hint .5s ease-in-out infinite alternate;filter:drop-shadow(0 0 5px #ffb400) drop-shadow(0 0 2px #fff)}
 @keyframes hint{to{transform:translateY(calc(-4px*var(--s)))}}
@@ -361,7 +361,7 @@ function applyStatic(){
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const root=document.documentElement;
 root.style.setProperty('--atlas',`url(${A.atlas})`);root.style.setProperty('--cal',`url(${A.cal})`);
-const VERSION='2.4.0';$('#verM').textContent='v'+VERSION;$('#verS').textContent='MEOWJONG SOLITAIRE v'+VERSION;
+const VERSION='2.5.0';$('#verM').textContent='v'+VERSION;$('#verS').textContent='MEOWJONG SOLITAIRE v'+VERSION;
 $('#logo').src=A.logo;$('#coinIc').src=A.i_bell;$('#balIc').src=A.i_bell;$('#gearIc').src=A.i_gear;$('#flameIc').src=A.i_flame;$('#homeIc').src=A.i_home;
 $$('.homeI').forEach(e=>e.src=A.i_home);
 $('#icCollar').style.backgroundImage=`url(${A.collar})`;$('#icTrophy').style.backgroundImage=`url(${A.trophy})`;
@@ -731,7 +731,8 @@ function startGame(mode,level,seed){
   if(hasC)S.seenC=true;if(hasY)S.seenY=true;
 }
 const live=()=>G.tiles.filter(t=>!t.gone);
-function refresh(){const L=live();for(const t of L){t.free=isFree(t,L);t.el.classList.toggle('dim',!t.free)}}
+// covered tiles are NOT darkened (it gave away which ones are free): every tile just casts a small hard shadow on what lies below it
+function refresh(){const L=live();for(const t of L)t.free=isFree(t,L)}
 function hud(){$('#gScore').textContent=G.score;$('#gPairs').textContent=live().length/2;$('#nShuf').textContent=G.shuf;$('#nHint').textContent=G.hints;
   $('#bShuf').classList.toggle('off',!G.shuf);$('#bHint').classList.toggle('off',!G.hints);$('#bUndo').classList.toggle('off',!G.hist.length)}
 const fmt=s=>Math.floor(s/60)+':'+pad(Math.floor(s%60));
