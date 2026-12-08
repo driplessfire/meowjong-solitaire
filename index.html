@@ -361,7 +361,7 @@ function applyStatic(){
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const root=document.documentElement;
 root.style.setProperty('--atlas',`url(${A.atlas})`);root.style.setProperty('--cal',`url(${A.cal})`);
-const VERSION='2.1.0';$('#verM').textContent='v'+VERSION;$('#verS').textContent='MEOWJONG SOLITAIRE v'+VERSION;
+const VERSION='2.2.0';$('#verM').textContent='v'+VERSION;$('#verS').textContent='MEOWJONG SOLITAIRE v'+VERSION;
 $('#logo').src=A.logo;$('#coinIc').src=A.i_bell;$('#balIc').src=A.i_bell;$('#gearIc').src=A.i_gear;$('#flameIc').src=A.i_flame;$('#homeIc').src=A.i_home;
 $$('.homeI').forEach(e=>e.src=A.i_home);
 $('#icCollar').style.backgroundImage=`url(${A.collar})`;$('#icTrophy').style.backgroundImage=`url(${A.trophy})`;
@@ -453,18 +453,18 @@ function build(k,target,flip=0,plan){if(plan===undefined)plan=stackFor(k,target)
 const BASE=STACKS.map(s=>s[0][1]),CAP=STACKS.map(s=>Math.max(...s.map(x=>x[1])));
 /* ---------- 200 levels ---------- */
 const NLV=200;
-const START=[36,0,4,8,37,1,5,9];                               // cats owned from the start: four coats, each plain and with a bow (look-alikes from level 1)
+const START=[36,0,4,8,16,24,37,1,5,9,17,25];                   // cats owned from the start: six coats, each plain and with a bow (look-alikes from level 1)
 // new cats: first the other coats, plain then with a bow, then the crown and party designs
-const NEWC=[...[4,6,3,5,7,8].flatMap(c=>[c*4,c*4+1]),...ORDER.filter(c=>c%4>1)];
+const NEWC=[...[3,5,7,8].flatMap(c=>[c*4,c*4+1]),...ORDER.filter(c=>c%4>1)];
 const introLevel=k=>1+Math.floor(k+(k-1)*(k-1)*0.15);         // level where the k-th new cat first appears
 const INTRO={};NEWC.forEach((c,i)=>INTRO[introLevel(i+1)]=c);
 const poolAt=l=>[...START,...NEWC.filter((c,i)=>introLevel(i+1)<=l)];
 const byName=n=>SHAPES.findIndex(s=>s.n===n);
-// tiles per level: tall from the first board (16 tiles in 3 layers), 72 at level 10, then a slow climb with easier breathers
-const tilesAt=i=>{if(i===NLV)return 140;if(i<=10)return[18,26,36,44,52,56,60,64,68,72][i-1];
-  const w=[.95,1,.84,.92,.8][i%5];return Math.max(60,2*Math.round((72+64*Math.pow((i-10)/190,.8))*w/2))};
-// layers wanted at each level: 3 on the first board, 5 by level 5, 6 from level 12, 7 from level 60
-const layersAt=i=>i<=2?3:i<=4?4:i<=11?5:i<60?6:7;
+// tiles per level: 40 on the first board, 88 at level 5, 108 at level 10, then a slow climb to 150 with easier breathers
+const tilesAt=i=>{if(i===NLV)return 160;if(i<=10)return[40,52,64,76,88,92,96,100,104,108][i-1];
+  const w=[.95,1,.84,.92,.8][i%5];return Math.max(90,2*Math.round((108+44*Math.pow((i-10)/190,.8))*w/2))};
+// layers wanted at each level: 4 on the first board, 6 from level 4, 7 (the most) from level 10
+const layersAt=i=>i<=1?4:i<=3?5:i<=9?6:7;
 const LEVELS=(()=>{const out=[null],last=SHAPES.map(()=>-99),used=SHAPES.map(()=>0);
   for(let i=1;i<=NLV;i++){let k=-1,t=tilesAt(i),w=layersAt(i),need=t<=24?4:t<=44?8:10;
     if(i===NLV)k=byName('Gran Pirámide');
