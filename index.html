@@ -87,9 +87,11 @@ html[lang=ja] body,html[lang=ko] body,html[lang=zh] body{font-family:'Silkscreen
 @keyframes combo{0%{opacity:0;transform:translateX(-50%) scale(.4)}12%{opacity:1;transform:translateX(-50%) scale(1.25)}22%{transform:translateX(-50%) scale(1)}80%{opacity:1}100%{opacity:0}}
 .float{position:absolute;z-index:99999;pointer-events:none;background:#fff5f8;border:2px solid var(--out);border-radius:6px;padding:1px 7px;font-size:14px;color:var(--pink);animation:float .9s ease-out both;transform:translate(-50%,-50%)}
 @keyframes float{0%{opacity:0;margin-top:8px}15%{opacity:1}100%{opacity:0;margin-top:-46px}}
-.tools{display:flex;justify-content:center;gap:34px;padding:4px 0 20px}
-#basketRow{display:flex;flex-direction:column;align-items:center;gap:3px;padding:2px 0 4px}
-#basketRow small{font-size:9px;color:var(--pinkd);letter-spacing:1px}
+.tools{display:flex;justify-content:center;gap:34px;padding:2px 0 20px}
+/* play screen: home, cat basket and restart share the top row; the rest of the height is for the board */
+#game .hdr{justify-content:space-between;padding:10px 10px 4px}
+#game .stats{padding:1px 14px 0}
+#game .stat{padding:0;min-width:0;font-size:11px;color:var(--pinkd)}
 #basket{display:flex;gap:7px;padding:6px 9px 7px}
 #basket.full{border-color:var(--pink);box-shadow:0 0 0 2px var(--pink),0 3px 0 var(--depth)}
 .bslot{position:relative;width:39px;height:56px;border-radius:5px;background:rgba(201,61,106,.13);box-shadow:inset 0 2px 0 rgba(74,46,60,.16)}
@@ -215,16 +217,14 @@ html[lang=ja] body,html[lang=ko] body,html[lang=zh] body{font-family:'Silkscreen
 <section class="screen" id="game">
   <div class="hdr">
     <button class="box hbtn btn" id="bPause" aria-label="Pausa"><img id="homeIc" alt=""></button>
-    <div class="box htitle"><b id="gTitle">NIVEL 1</b><span id="gSub">COJÍN</span></div>
+    <div class="box" id="basket"><div class="bslot"></div><div class="bslot"></div><div class="bslot"></div><div class="bslot"></div></div>
     <button class="box hbtn btn" id="bRestart" aria-label="Reiniciar"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#ff5c8a" stroke-width="3" stroke-linecap="square"><path d="M19 12a7 7 0 1 1-2.5-5.4"/><path d="M17 2v5h-5" stroke-linejoin="miter"/></svg></button>
   </div>
   <div class="stats">
-    <div class="box stat">PUNTOS <span id="gScore">0</span></div>
-    <div id="timer">0:00</div>
-    <div class="box stat">PAREJAS <span id="gPairs">0</span></div>
+    <div class="stat">PUNTOS <span id="gScore">0</span></div>
+    <div class="stat">PAREJAS <span id="gPairs">0</span></div>
   </div>
   <div id="boardWrap"><div class="box" id="combo"></div><div id="board"></div></div>
-  <div id="basketRow"><small>CESTA DE GATOS</small><div class="box" id="basket"><div class="bslot"></div><div class="bslot"></div><div class="bslot"></div><div class="bslot"></div></div></div>
   <div class="tools">
     <button class="rb btn" id="bShuf" aria-label="Barajar"><svg viewBox="0 0 24 24" fill="none" stroke="#3a2834" stroke-width="3"><path d="M2 7h4l10 10h4M2 17h4l3-3M13 10l3-3h4"/><path d="M18 4l3 3-3 3M18 14l3 3-3 3"/></svg><span class="n" id="nShuf">3</span><small>BARAJAR</small></button>
     <button class="rb btn" id="bHint" aria-label="Pista"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z" fill="#ffd66b" stroke="#3a2834" stroke-width="2"/><rect x="9" y="18.5" width="6" height="3.5" fill="#3a2834"/></svg><span class="n" id="nHint">5</span><small>PISTA</small></button>
@@ -361,7 +361,7 @@ function applyStatic(){
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const root=document.documentElement;
 root.style.setProperty('--atlas',`url(${A.atlas})`);root.style.setProperty('--cal',`url(${A.cal})`);
-const VERSION='2.5.0';$('#verM').textContent='v'+VERSION;$('#verS').textContent='MEOWJONG SOLITAIRE v'+VERSION;
+const VERSION='2.6.0';$('#verM').textContent='v'+VERSION;$('#verS').textContent='MEOWJONG SOLITAIRE v'+VERSION;
 $('#logo').src=A.logo;$('#coinIc').src=A.i_bell;$('#balIc').src=A.i_bell;$('#gearIc').src=A.i_gear;$('#flameIc').src=A.i_flame;$('#homeIc').src=A.i_home;
 $$('.homeI').forEach(e=>e.src=A.i_home);
 $('#icCollar').style.backgroundImage=`url(${A.collar})`;$('#icTrophy').style.backgroundImage=`url(${A.trophy})`;
@@ -699,10 +699,10 @@ function renderMenu(){
 const board=$('#board'),wrap=$('#boardWrap');
 let G=null;
 function layoutBoard(){if(!G)return;const r=wrap.getBoundingClientRect();if(!r.width)return;
-  const dpr=devicePixelRatio||1;let s=Math.min((r.width-8)/G.bw,(r.height-14)/G.bh,3.2);{const q=dpr>=2?dpr*2:4;s=Math.max(.5,Math.floor(s*q)/q)}
+  const dpr=devicePixelRatio||1;let s=Math.min((r.width-4)/G.bw,(r.height-10)/G.bh,3.2);{const q=dpr>=2?dpr*2:4;s=Math.max(.5,Math.floor(s*q)/q)}
   G.s=s;board.style.setProperty('--s',s);board.style.width=G.bw*s+'px';board.style.height=G.bh*s+'px';
   board.style.marginLeft=-Math.round(G.bw*s/2)+'px';board.style.marginTop=-Math.round(G.bh*s/2)+7+'px';
-  for(const t of G.tiles){t.el.style.left=(t.x*12-t.z*3-G.minx)*s+'px';t.el.style.top=(t.y*16-t.z*4-G.miny)*s+'px'}}
+  for(const t of G.tiles){t.el.style.left=(t.x*12-t.z*2-G.minx)*s+'px';t.el.style.top=(t.y*16-t.z*3-G.miny)*s+'px'}}
 addEventListener('resize',()=>{fxSize();layoutBoard();if($('#menu').classList.contains('on'))renderMenu()});
 
 function startGame(mode,level,seed){
@@ -718,12 +718,11 @@ function startGame(mode,level,seed){
   const tiles=pos.map((p,i)=>({...p,id:i,face:m.get(p),gone:false}));
   tiles.sort((a,b)=>a.z-b.z||a.y-b.y||a.x-b.x);
   let minx=1e9,miny=1e9,maxx=-1e9,maxy=-1e9;
-  for(const t of tiles){const px=t.x*12-t.z*3,py=t.y*16-t.z*4;minx=Math.min(minx,px);miny=Math.min(miny,py);maxx=Math.max(maxx,px+26);maxy=Math.max(maxy,py+37)}
+  for(const t of tiles){const px=t.x*12-t.z*2,py=t.y*16-t.z*3;minx=Math.min(minx,px);miny=Math.min(miny,py);maxx=Math.max(maxx,px+26);maxy=Math.max(maxy,py+37)}
   G={mode,level,seed,shape,tiles,minx,miny,bw:maxx-minx,bh:maxy-miny,bk:[null,null,null,null],ghost:[null,null,null,null],score:0,combo:0,best:0,lastT:0,hist:[],shuf:3,hints:5,usedShuf:0,usedHint:0,t0:0,time:0,over:false,s:1};
   tiles.forEach((t,i)=>{const el=mkTile(t.face);t.el=el;el._t=t;el.style.zIndex=t.z*10000+t.y*100+t.x+1;board.appendChild(el);
     el.animate([{transform:'translateY(-40px) scale(.6)',opacity:0},{transform:'none',opacity:1}],{duration:260,delay:Math.min(i*5,700),easing:'cubic-bezier(.3,1.4,.5,1)',fill:'backwards'})});
-  $('#gTitle').textContent=isDaily?T('DESAFÍO DIARIO'):T('NIVEL {0}',level);$('#gSub').textContent=up(T(shape.n));
-  $('#combo').classList.remove('on');show('game');layoutBoard();drawBasket();refresh();hud();
+    $('#combo').classList.remove('on');show('game');layoutBoard();drawBasket();refresh();hud();
   const fs=pairs.flat(),hasC=fs.includes(40),hasY=fs.includes(44);
   if(!S.seenHow){S.seenHow=true;save();ov('ovHow',true)}
   else if(hasC&&!S.seenC)info(T('¡NUEVO COMODÍN!'),T('Llegan los <b>collares</b>. Cualquier collar hace pareja con cualquier otro collar, aunque sean de distinto color.'),[40,41,42,43]);
@@ -736,7 +735,7 @@ function refresh(){const L=live();for(const t of L)t.free=isFree(t,L)}
 function hud(){$('#gScore').textContent=G.score;$('#gPairs').textContent=live().length/2;$('#nShuf').textContent=G.shuf;$('#nHint').textContent=G.hints;
   $('#bShuf').classList.toggle('off',!G.shuf);$('#bHint').classList.toggle('off',!G.hints);$('#bUndo').classList.toggle('off',!G.hist.length)}
 const fmt=s=>Math.floor(s/60)+':'+pad(Math.floor(s%60));
-setInterval(()=>{if(G&&G.t0&&!G.over&&$('#game').classList.contains('on')&&!$('.ov.on')){G.time+=.25;$('#timer').textContent=fmt(G.time)}},250);
+setInterval(()=>{if(G&&G.t0&&!G.over&&$('#game').classList.contains('on')&&!$('.ov.on')){G.time+=.25}},250);
 function clearHint(){$$('#board .hint').forEach(e=>e.classList.remove('hint'))}
 function centerOf(t){const a=$('#app').getBoundingClientRect(),r=t.el.getBoundingClientRect();return{x:r.left-a.left+r.width/2,y:r.top-a.top+r.height/2}}
 function findPair(){const f=live().filter(t=>t.free);for(let i=0;i<f.length;i++)for(let j=i+1;j<f.length;j++)if(grp(f[i].face)===grp(f[j].face))return[f[i],f[j]];return null}
@@ -846,8 +845,8 @@ function win(){
 }
 const newSeed=()=>(Math.random()*2147483647)|0;
 const dailySeed=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
-const playLevel=l=>{$('#timer').textContent='0:00';startGame('level',l,newSeed())};
-const playDaily=()=>{$('#timer').textContent='0:00';startGame('daily',0,dailySeed())};
+const playLevel=l=>{startGame('level',l,newSeed())};
+const playDaily=()=>{startGame('daily',0,dailySeed())};
 const again=()=>G.mode==='daily'?playDaily():playLevel(G.level);
 
 /* ---------- cats album ---------- */
