@@ -1,0 +1,6 @@
+{
+  "appId": "com.driplessfire.meowjong",
+  "appName": "Meowjong Solitaire",
+  "webDir": "www",
+  "android": { "backgroundColor": "#2b1d2e" }
+}

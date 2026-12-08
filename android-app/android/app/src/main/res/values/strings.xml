@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Meowjong Solitaire</string>
+    <string name="title_activity_main">Meowjong Solitaire</string>
+    <string name="package_name">com.driplessfire.meowjong</string>
+    <string name="custom_url_scheme">com.driplessfire.meowjong</string>
+    <!-- AdMob APP id (has a ~). This one is Google's TEST app id: replace it with yours from AdMob before publishing. -->
+    <string name="admob_app_id">ca-app-pub-3940256099942544~3347511713</string>
+</resources>

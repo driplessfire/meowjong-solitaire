@@ -1,0 +1,62 @@
+name: Android build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['index.html', 'android-app/**', '.github/workflows/android.yml']
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Android SDK packages
+        run: sdkmanager "platforms;android-37" "platform-tools"
+
+      - name: Copy the game into the app
+        working-directory: android-app
+        run: |
+          npm ci
+          mkdir -p www
+          cp ../index.html www/index.html
+          npx cap sync android
+
+      - name: Upload key (only if the secrets exist)
+        env:
+          KEYSTORE_B64: ${{ secrets.MEOWJONG_KEYSTORE_B64 }}
+        if: env.KEYSTORE_B64 != ''
+        run: |
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+          echo "MEOWJONG_KEYSTORE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+
+      - name: Build test APK and Play Store bundle
+        working-directory: android-app/android
+        env:
+          MEOWJONG_KEYSTORE_PASSWORD: ${{ secrets.MEOWJONG_KEYSTORE_PASSWORD }}
+          MEOWJONG_KEY_ALIAS: ${{ secrets.MEOWJONG_KEY_ALIAS }}
+          MEOWJONG_KEY_PASSWORD: ${{ secrets.MEOWJONG_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          VN=$(grep -o "VERSION='[0-9.]*'" ../../index.html | head -1 | cut -d"'" -f2)
+          ./gradlew --no-daemon assembleDebug bundleRelease -PversionCode=${{ github.run_number }} -PversionName="$VN"
+          mkdir -p ../../out
+          cp app/build/outputs/apk/debug/app-debug.apk "../../out/meowjong-$VN-prueba.apk"
+          cp app/build/outputs/bundle/release/app-release.aab "../../out/meowjong-$VN-play.aab"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: meowjong-android
+          path: out/
