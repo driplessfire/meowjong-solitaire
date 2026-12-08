@@ -21,10 +21,11 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - uses: android-actions/setup-android@v3
-
-      - name: Android SDK packages
-        run: sdkmanager "platforms;android-37" "platform-tools"
+      - name: Android SDK packages (the runner already has the SDK)
+        run: |
+          SDKM=$(ls -d $ANDROID_HOME/cmdline-tools/*/bin/sdkmanager | sort -V | tail -1)
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" "platforms;android-37" "platform-tools" > /dev/null
 
       - name: Copy the game into the app
         working-directory: android-app
