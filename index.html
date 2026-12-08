@@ -361,7 +361,7 @@ function applyStatic(){
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const root=document.documentElement;
 root.style.setProperty('--atlas',`url(${A.atlas})`);root.style.setProperty('--cal',`url(${A.cal})`);
-const VERSION='2.0.1';$('#verM').textContent='v'+VERSION;$('#verS').textContent='MEOWJONG SOLITAIRE v'+VERSION;
+const VERSION='2.1.0';$('#verM').textContent='v'+VERSION;$('#verS').textContent='MEOWJONG SOLITAIRE v'+VERSION;
 $('#logo').src=A.logo;$('#coinIc').src=A.i_bell;$('#balIc').src=A.i_bell;$('#gearIc').src=A.i_gear;$('#flameIc').src=A.i_flame;$('#homeIc').src=A.i_home;
 $$('.homeI').forEach(e=>e.src=A.i_home);
 $('#icCollar').style.backgroundImage=`url(${A.collar})`;$('#icTrophy').style.backgroundImage=`url(${A.trophy})`;
@@ -422,18 +422,26 @@ const SHAPES=[
 {n:'Castillo Real',m:['X.XX.X','XXXXXX','XXXXXX','.XXXX.','XXXXXX','XXXXXX','XX..XX']},
 {n:'Gran Pirámide',m:['XXXXXX','XXXXXX','XXXXXX','XXXXXX','XXXXXX','XXXXXX','XXXXXX']},
 ];
-// Layers above the silhouette: 'a' = the inner tiles again (a ring of the layer below stays visible); 'd' = the same footprint again.
+// Layers above the silhouette, one letter each:
+//  'a' = the inner tiles again (a ring of the layer below stays visible)   'd' = the same footprint again
+//  'x' = shifted half a tile sideways: each tile sits on two neighbours     'h' = shifted half a tile both ways: each tile sits on four
+function nextLayer(cur,p){const has=new Set(cur.map(t=>t.x+','+t.y)),H=(x,y)=>has.has(x+','+y);
+  if(p==='d')return cur.map(t=>({x:t.x,y:t.y}));
+  if(p==='a')return cur.filter(t=>H(t.x+2,t.y)&&H(t.x-2,t.y)&&H(t.x,t.y+2)&&H(t.x,t.y-2)).map(t=>({x:t.x,y:t.y}));
+  if(p==='x')return cur.filter(t=>H(t.x+2,t.y)).map(t=>({x:t.x+1,y:t.y}));
+  return cur.filter(t=>H(t.x+2,t.y)&&H(t.x,t.y+2)&&H(t.x+2,t.y+2)).map(t=>({x:t.x+1,y:t.y+1}))}
 function layersOf(m,plan){let cur=[];m.forEach((r,j)=>[...r].forEach((c,i)=>{if(c==='X')cur.push({x:2*i,y:2*j})}));const out=[cur];
-  for(const p of plan){const has=new Set(cur.map(t=>t.x+','+t.y));
-    const nx=p==='d'?cur.map(t=>({x:t.x,y:t.y})):cur.filter(t=>has.has((t.x+2)+','+t.y)&&has.has((t.x-2)+','+t.y)&&has.has(t.x+','+(t.y+2))&&has.has(t.x+','+(t.y-2)));
-    if(nx.length<2)return null;out.push(nx);cur=nx}
+  for(const p of plan){const nx=nextLayer(cur,p);if(nx.length<2)return null;out.push(nx);cur=nx}
   return out}
 const cnt=Ls=>Ls.reduce((a,l)=>a+l.length,0);
-const PLANS=(()=>{const o=[''];let cur=[''];for(let n=0;n<6;n++){const nx=[];for(const p of cur)for(const c of 'ad'){const q=p+c;if(!q.includes('ddd'))nx.push(q)}o.push(...nx);cur=nx}return o})();
-// every way of stacking each silhouette: [plan, tiles, layers, repeated layers]
-const STACKS=SHAPES.map(s=>PLANS.map(p=>{const L=layersOf(s.m,p);return L?[p,cnt(L),L.length,(p.match(/d/g)||[]).length]:null}).filter(Boolean));
-// best stacking of silhouette k for about t tiles: at least t, little excess, many layers, few repeated layers
-function stackFor(k,t){let best=null,bs=-1e9;for(const st of STACKS[k]){const ex=st[1]-t;const sc=(ex<0?-50+ex:-ex*.6)+st[2]*4-st[3]*3;if(sc>bs){bs=sc;best=st}}return {plan:best[0],total:best[1],layers:best[2],score:bs}}
+// every way of stacking each silhouette (up to 6 letters, no 'ddd', at most 3 shifted layers): [plan, tiles, layers, repeated layers, shifted layers]
+const STACKS=SHAPES.map(s=>{const out=[],base=layersOf(s.m,'')[0];
+  (function go(plan,cur,tot,nd,no){out.push([plan,tot,plan.length+1,nd,no]);if(plan.length>=6)return;
+    for(const c of 'adxh'){if(c==='d'&&plan.endsWith('dd'))continue;const off=c==='x'||c==='h';if(off&&no>=3)continue;
+      const nx=nextLayer(cur,c);if(nx.length<2)continue;go(plan+c,nx,tot+nx.length,nd+(c==='d'),no+off)}})('',base,base.length,0,0);
+  return out});
+// best stacking of silhouette k for about t tiles and `want` layers: at least t, little excess, shifted layers, few repeated layers
+function stackFor(k,t,want=6){let best=null,bs=-1e9;for(const st of STACKS[k]){const ex=st[1]-t;const sc=(ex<0?-50+ex:-ex*1.3)-Math.abs(st[2]-want)*5-st[3]*3+Math.min(st[4],2)*6-Math.max(0,st[4]-2)*4;if(sc>bs){bs=sc;best=st}}return {plan:best[0],total:best[1],layers:best[2],score:bs}}
 // positions for silhouette k stacked with `plan`, trimmed from the top down to `target` tiles (even)
 function build(k,target,flip=0,plan){if(plan===undefined)plan=stackFor(k,target).plan;const Ls=layersOf(SHAPES[k].m,plan);
   let n=cnt(Ls),want=Math.min(n,target);want-=want%2;
@@ -445,21 +453,26 @@ function build(k,target,flip=0,plan){if(plan===undefined)plan=stackFor(k,target)
 const BASE=STACKS.map(s=>s[0][1]),CAP=STACKS.map(s=>Math.max(...s.map(x=>x[1])));
 /* ---------- 200 levels ---------- */
 const NLV=200;
-const START=[36,0,4,8];                                        // cats owned from the start (enough for levels 1-3)
-const NEWC=ORDER.filter(c=>!START.includes(c));
-const introLevel=k=>3+Math.floor(k+(k-1)*(k-1)*0.12);         // level where the k-th new cat first appears
+const START=[36,0,4,8,37,1,5,9];                               // cats owned from the start: four coats, each plain and with a bow (look-alikes from level 1)
+// new cats: first the other coats, plain then with a bow, then the crown and party designs
+const NEWC=[...[4,6,3,5,7,8].flatMap(c=>[c*4,c*4+1]),...ORDER.filter(c=>c%4>1)];
+const introLevel=k=>1+Math.floor(k+(k-1)*(k-1)*0.15);         // level where the k-th new cat first appears
 const INTRO={};NEWC.forEach((c,i)=>INTRO[introLevel(i+1)]=c);
 const poolAt=l=>[...START,...NEWC.filter((c,i)=>introLevel(i+1)<=l)];
 const byName=n=>SHAPES.findIndex(s=>s.n===n);
-// tiles per level: tutorial 1-3, about 40 at level 5, 60 (4 layers) at level 10, then a slow climb with easier breathers
-const tilesAt=i=>{if(i===NLV)return 132;if(i<=5)return[10,16,24,36,40][i-1];if(i<=10)return 40+4*(i-5);
-  const w=[.95,1,.8,.9,.72][i%5];return Math.max(48,2*Math.round((60+72*Math.pow((i-10)/190,.8))*w/2))};
+// tiles per level: tall from the first board (16 tiles in 3 layers), 72 at level 10, then a slow climb with easier breathers
+const tilesAt=i=>{if(i===NLV)return 140;if(i<=10)return[18,26,36,44,52,56,60,64,68,72][i-1];
+  const w=[.95,1,.84,.92,.8][i%5];return Math.max(60,2*Math.round((72+64*Math.pow((i-10)/190,.8))*w/2))};
+// layers wanted at each level: 3 on the first board, 5 by level 5, 6 from level 12, 7 from level 60
+const layersAt=i=>i<=2?3:i<=4?4:i<=11?5:i<60?6:7;
 const LEVELS=(()=>{const out=[null],last=SHAPES.map(()=>-99),used=SHAPES.map(()=>0);
-  const first=['Cesta','Manta','Cojín','Caja'].map(byName);
-  for(let i=1;i<=NLV;i++){let k,t=tilesAt(i);
-    if(i<=4)k=first[i-1];else if(i===NLV)k=byName('Gran Pirámide');
-    else{let best=-1e9;SHAPES.forEach((s,j)=>{if(s.n==='Gran Pirámide')return;const sc=stackFor(j,t).score+Math.min(i-last[j],45)*1.2-j*1e-3;if(sc>best){best=sc;k=j}})}
-    const st=stackFor(k,t);out.push({k,flip:used[k]%2,n:Math.min(t,st.total-st.total%2),p:st.plan});last[k]=i;used[k]++}
+  for(let i=1;i<=NLV;i++){let k=-1,t=tilesAt(i),w=layersAt(i),need=t<=24?4:t<=44?8:10;
+    if(i===NLV)k=byName('Gran Pirámide');
+    else{const c=SHAPES.map((s,j)=>[s.n==='Gran Pirámide'?-1e9:stackFor(j,t,w).score+Math.min(i-last[j],45)*1.2-j*1e-3,j]).sort((a,b)=>b[0]-a[0]);
+      // the board must start with enough tiles free to take
+      for(const [,j] of c){const st=stackFor(j,t,w),pos=build(j,Math.min(t,st.total-st.total%2),0,st.plan);if(pos.filter(q=>isFree(q,pos)).length>=need){k=j;break}}
+      if(k<0)k=c[0][1]}
+    const st=stackFor(k,t,w);out.push({k,flip:used[k]%2,n:Math.min(t,st.total-st.total%2),p:st.plan});last[k]=i;used[k]++}
   return out})();
 const lvInfo=l=>LEVELS[l<=NLV?l:101+((l*37)%100)];
 function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -510,12 +523,13 @@ function facesFor(n,level,rng){
 
 /* ---------- save ---------- */
 const KEY='meowjong_v1';
-const fresh=()=>({v:2,level:1,stars:{},coins:0,owned:[36,0,4,8],fav:36,daily:{},best:0,pairs:0,maxCombo:0,clean:0,sound:true,seenHow:false,seenC:false,seenY:false,cos:{},shop:{}});
+const fresh=()=>({v:2,level:1,stars:{},coins:0,owned:START.slice(),fav:36,daily:{},best:0,pairs:0,maxCombo:0,clean:0,sound:true,seenHow:false,seenC:false,seenY:false,cos:{},shop:{}});
 let S=fresh();
 try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j){const old=j.v!==2;S=Object.assign(fresh(),j);S.v=2;
   if(old){S.owned=[...new Set([...poolAt(S.level-1),S.fav])]}
   if(j.bells===undefined)S.bells=5*Object.values(S.stars).reduce((a,b)=>a+b,0)}}catch(e){}
 if(S.bells===undefined)S.bells=0;
+S.owned=[...new Set([...S.owned,...poolAt(S.level-1)])];   // cats of the levels already won (the starting set grew in v2.1.0)
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const pad=n=>String(n).padStart(2,'0');
 const dkey=(d=new Date())=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
