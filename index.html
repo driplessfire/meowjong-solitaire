@@ -361,7 +361,7 @@ function applyStatic(){
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const root=document.documentElement;
 root.style.setProperty('--atlas',`url(${A.atlas})`);root.style.setProperty('--cal',`url(${A.cal})`);
-const VERSION='2.2.0';$('#verM').textContent='v'+VERSION;$('#verS').textContent='MEOWJONG SOLITAIRE v'+VERSION;
+const VERSION='2.3.0';$('#verM').textContent='v'+VERSION;$('#verS').textContent='MEOWJONG SOLITAIRE v'+VERSION;
 $('#logo').src=A.logo;$('#coinIc').src=A.i_bell;$('#balIc').src=A.i_bell;$('#gearIc').src=A.i_gear;$('#flameIc').src=A.i_flame;$('#homeIc').src=A.i_home;
 $$('.homeI').forEach(e=>e.src=A.i_home);
 $('#icCollar').style.backgroundImage=`url(${A.collar})`;$('#icTrophy').style.backgroundImage=`url(${A.trophy})`;
@@ -453,10 +453,11 @@ function build(k,target,flip=0,plan){if(plan===undefined)plan=stackFor(k,target)
 const BASE=STACKS.map(s=>s[0][1]),CAP=STACKS.map(s=>Math.max(...s.map(x=>x[1])));
 /* ---------- 200 levels ---------- */
 const NLV=200;
-const START=[36,0,4,8,16,24,37,1,5,9,17,25];                   // cats owned from the start: six coats, each plain and with a bow (look-alikes from level 1)
-// new cats: first the other coats, plain then with a bow, then the crown and party designs
-const NEWC=[...[3,5,7,8].flatMap(c=>[c*4,c*4+1]),...ORDER.filter(c=>c%4>1)];
-const introLevel=k=>1+Math.floor(k+(k-1)*(k-1)*0.15);         // level where the k-th new cat first appears
+// cats owned from the start: six coats, each plain, with a bow and with a crown (look-alikes from level 1, and enough designs for about 4 tiles of each)
+const START=[9,0,1,2,4,6].flatMap(c=>[c*4,c*4+1,c*4+2]);
+// new cats: first the other coats plain and with a bow (one per level, levels 2 to 12), then the rest about every 12 levels
+const NEWC=(()=>{const a=[12,13,20,21,39,28,29,32,33,3,7];return [...a,...ORDER.concat(36).filter(c=>!START.includes(c)&&!a.includes(c))]})();
+const introLevel=k=>k<=11?k+1:12+Math.round((k-11)*12.5);         // level where the k-th new cat first appears
 const INTRO={};NEWC.forEach((c,i)=>INTRO[introLevel(i+1)]=c);
 const poolAt=l=>[...START,...NEWC.filter((c,i)=>introLevel(i+1)<=l)];
 const byName=n=>SHAPES.findIndex(s=>s.n===n);
