@@ -393,7 +393,7 @@ function applyStatic(){
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const root=document.documentElement;
 root.style.setProperty('--atlas',`url(${A.atlas})`);root.style.setProperty('--cal',`url(${A.cal})`);
-const VERSION='3.10.0';$('#verM').textContent='v'+VERSION;$('#verS').textContent='MEOWJONG SOLITAIRE v'+VERSION;
+const VERSION='3.11.0';$('#verM').textContent='v'+VERSION;$('#verS').textContent='MEOWJONG SOLITAIRE v'+VERSION;
 $('#logo').src=A.logo;$('#coinIc').src=A.i_bell;$('#balIc').src=A.i_bell;$('#gearIc').src=A.i_gear;$('#flameIc').src=A.i_flame;$('#homeIc').src=A.i_home;
 $$('.homeI').forEach(e=>e.src=A.i_home);
 $('#icCollar').style.backgroundImage=`url(${A.collar})`;$('#icTrophy').style.backgroundImage=`url(${A.trophy})`;
@@ -603,9 +603,10 @@ function dealBuried(pos,pairs,rng,bury,cap=3,tries=40,q=.45,deep=0){
 // how hard the deal is at each level: share of buried pairs and basket slots the planned solution needs
 // v3.5.0 (harder): bury = share of pairs whose partner starts covered; cap = basket slots the planned solution fills; close = chance a waiting tile is
 // closed early (lower = the basket stays fuller); deep = partners are taken from tiles with something on top of them (not just side-blocked)
-const buryAt=l=>l<=0?1:Math.min(1,.35+.035*(l-1));
+// v3.11.0 (softer, user approved): with the full-basket defeat the v3.5 knobs left a strong bot at ~25% from level 100; targets now ~70% to L25, ~60% to L100, 45-50% after (tune.mjs)
+const buryAt=l=>l<=0?.55:Math.min(.55,.35+.012*(l-1));
 const capAt=l=>l>0&&l<=3?2:3;   // v3.10.0: a 4th unmatched tile in the basket is a defeat, so the planned solution never holds more than 3
-const closeAt=l=>l<=0?.08:Math.max(.08,.45-.02*(l-1));
+const closeAt=l=>l<=0?.33:Math.max(.33,.45-.006*(l-1));
 const deepAt=l=>l<=0||l>=6?1:0;
 const dealFor=(pos,pairs,rng,level)=>dealBuried(pos,pairs,rng,buryAt(level),capAt(level),40,closeAt(level),deepAt(level))||dealSolvable(pos,pairs,rng);
 // cat designs a board of n tiles needs at this level (about 4 tiles of each; wildcards take 4 or 8 tiles on bigger boards)
