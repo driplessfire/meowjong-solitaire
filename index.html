@@ -393,7 +393,7 @@ function applyStatic(){
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const root=document.documentElement;
 root.style.setProperty('--atlas',`url(${A.atlas})`);root.style.setProperty('--cal',`url(${A.cal})`);
-const VERSION='3.12.0';$('#verM').textContent='v'+VERSION;$('#verS').textContent='MEOWJONG SOLITAIRE v'+VERSION;
+const VERSION='3.12.1';$('#verM').textContent='v'+VERSION;$('#verS').textContent='MEOWJONG SOLITAIRE v'+VERSION;
 $('#logo').src=A.logo;$('#coinIc').src=A.i_bell;$('#balIc').src=A.i_bell;$('#gearIc').src=A.i_gear;$('#flameIc').src=A.i_flame;$('#homeIc').src=A.i_home;
 $$('.homeI').forEach(e=>e.src=A.i_home);
 $('#icCollar').style.backgroundImage=`url(${A.collar})`;$('#icTrophy').style.backgroundImage=`url(${A.trophy})`;
@@ -643,7 +643,7 @@ const pad=n=>String(n).padStart(2,'0');
 const dkey=(d=new Date())=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const AID_START=3,AID_DAY=1,AID_MAX=99,AIDCOST=30;
 const KEY='meowjong_v1';
-const fresh=()=>({v:2,inv:{shuf:AID_START,hint:AID_START,undo:AID_START},gift:dkey(),level:1,stars:{},coins:0,owned:START.slice(),fav:36,daily:{},best:0,pairs:0,maxCombo:0,clean:0,sound:true,seenHow:false,seenC:false,seenY:false,cos:{},shop:{},team:[],off:[]});
+const fresh=()=>({v:2,bells:0,inv:{shuf:AID_START,hint:AID_START,undo:AID_START},gift:dkey(),level:1,stars:{},coins:0,owned:START.slice(),fav:36,daily:{},best:0,pairs:0,maxCombo:0,clean:0,sound:true,seenHow:false,seenC:false,seenY:false,cos:{},shop:{},team:[],off:[]});
 let S=fresh();
 try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j){const old=j.v!==2;S=Object.assign(fresh(),j);S.v=2;
   if(old){S.owned=[...new Set([...poolAt(S.level-1),S.fav])]}
