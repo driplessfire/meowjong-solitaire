@@ -94,13 +94,14 @@ html[lang=ja] body,html[lang=ko] body,html[lang=zh] body{font-family:'Silkscreen
 #combo{position:absolute;left:50%;top:2px;transform:translateX(-50%);background:#fff3c4;padding:4px 14px;font-size:14px;color:var(--pink);z-index:5;opacity:0;pointer-events:none;white-space:nowrap}
 #combo.on{animation:combo 1.6s both}
 @keyframes combo{0%{opacity:0;transform:translateX(-50%) scale(.4)}12%{opacity:1;transform:translateX(-50%) scale(1.25)}22%{transform:translateX(-50%) scale(1)}80%{opacity:1}100%{opacity:0}}
-.float{position:absolute;z-index:99999;pointer-events:none;background:#fff5f8;border:2px solid var(--out);border-radius:6px;padding:1px 7px;font-size:14px;color:var(--pink);animation:float .9s ease-out both;transform:translate(-50%,-50%)}
-@keyframes float{0%{opacity:0;margin-top:8px}15%{opacity:1}100%{opacity:0;margin-top:-46px}}
+.float{position:absolute;z-index:99999;pointer-events:none;background:#fff5f8;border:2px solid var(--out);border-radius:6px;padding:1px 7px;font-size:14px;color:var(--pink);animation:float 1.1s ease-out both;transform:translate(-50%,-50%)}
+@keyframes float{0%{opacity:0;margin-top:-8px}12%{opacity:1}70%{opacity:1}100%{opacity:0;margin-top:44px}}
 .tools{display:flex;justify-content:center;gap:34px;padding:2px 0 20px}
 /* play screen: home, cat basket and restart share the top row; the rest of the height is for the board */
 #game .hdr{justify-content:space-between;padding:10px 10px 4px}
-#game .stats{padding:1px 14px 0}
-#game .stat{padding:0;min-width:0;font-size:11px;color:var(--pinkd)}
+#game .stats{padding:4px 12px 2px}
+#game .stat{padding:4px 10px 3px;min-width:0;font-size:12px;color:var(--pinkd);background:var(--cream);border:2px solid var(--out);border-radius:8px;box-shadow:0 3px 0 var(--depth)}
+#game .stat span{color:var(--out);font-weight:700}
 #basket{display:flex;gap:7px;padding:6px 9px 7px}
 #basket.full{border-color:var(--pink);box-shadow:0 0 0 2px var(--pink),0 3px 0 var(--depth)}
 .bslot{position:relative;width:39px;height:56px;border-radius:5px;background:rgba(201,61,106,.13);box-shadow:inset 0 2px 0 rgba(74,46,60,.16)}
@@ -396,7 +397,7 @@ function applyStatic(){
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const root=document.documentElement;
 root.style.setProperty('--atlas',`url(${A.atlas})`);root.style.setProperty('--cal',`url(${A.cal})`);
-const VERSION='3.14.0';$('#verM').textContent='v'+VERSION;$('#verS').textContent='MEOWJONG SOLITAIRE v'+VERSION;
+const VERSION='3.14.1';$('#verM').textContent='v'+VERSION;$('#verS').textContent='MEOWJONG SOLITAIRE v'+VERSION;
 $('#logo').src=A.logo;$('#coinIc').src=A.i_bell;$('#balIc').src=A.i_bell;$('#gearIc').src=A.i_gear;$('#flameIc').src=A.i_flame;$('#homeIc').src=A.i_home;
 $$('.homeI').forEach(e=>e.src=A.i_home);
 $('#icCollar').style.backgroundImage=`url(${A.collar})`;$('#icTrophy').style.backgroundImage=`url(${A.trophy})`;
@@ -912,7 +913,7 @@ function take(t,mate){
   t.anim=el.animate([{transform:'none'},{transform:`translate(${dx}px,${dy}px) scale(${k})`}],{duration:230,easing:'cubic-bezier(.3,.1,.3,1)',fill:'forwards'});
   t.anim.onfinish=()=>{if(!t.gone)return;el.style.display='none';
     if(mate){if(G.ghost[slot]===mate)G.ghost[slot]=null;sfx.match(combo);buzz(Math.min(22+3*combo,50));sparkle(p.x,p.y,18,4);
-      const f=document.createElement('div');f.className='float';f.textContent='+'+pts;f.style.left=p.x+'px';f.style.top=p.y-40+'px';$('#app').appendChild(f);setTimeout(()=>{f.parentNode&&f.parentNode.removeChild(f)},950);
+      const f=document.createElement('div');f.className='float';f.textContent='+'+pts;f.style.left=p.x+'px';f.style.top=$('#game .stats').getBoundingClientRect().bottom-$('#app').getBoundingClientRect().top+16+'px';$('#app').appendChild(f);setTimeout(()=>{f.parentNode&&f.parentNode.removeChild(f)},1150);
       if(combo>=2){const cb=$('#combo');cb.textContent=T('¡COMBO x{0}!',combo);cb.classList.remove('on');void cb.offsetWidth;cb.classList.add('on')}}
     else t.landed=true;
     drawBasket()};
