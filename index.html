@@ -398,7 +398,7 @@ function applyStatic(){
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const root=document.documentElement;
 root.style.setProperty('--atlas',`url(${A.atlas})`);root.style.setProperty('--cal',`url(${A.cal})`);
-const VERSION='3.16.0';$('#verM').textContent='v'+VERSION;$('#verS').textContent='MEOWJONG SOLITAIRE v'+VERSION;
+const VERSION='3.16.1';$('#verM').textContent='v'+VERSION;$('#verS').textContent='MEOWJONG SOLITAIRE v'+VERSION;
 $('#logo').src=A.logo;$('#coinIc').src=A.i_bell;$('#balIc').src=A.i_bell;$('#gearIc').src=A.i_gear;$('#flameIc').src=A.i_flame;$('#homeIc').src=A.i_home;
 $$('.homeI').forEach(e=>e.src=A.i_home);
 $('#icCollar').style.backgroundImage=`url(${A.collar})`;$('#icTrophy').style.backgroundImage=`url(${A.trophy})`;
@@ -1002,10 +1002,14 @@ function findMove(){const L=live(),f=L.filter(t=>t.free),B=bkTiles();
   for(const a of f){const R=L.filter(t=>t!==a);if(R.some(t=>grp(t.face)===grp(a.face)&&isFree(t,R)))return[a]}
   return null}
 function hint(){if(TUT)return;if(!G||G.over)return;if(!G.hints){offerAid('hint',hint);return}
+  // v3.16.1, temporary AYUDAS INFINITAS only: a second tap on the hint plays the lit move by itself
+  if(S.infAids&&G.hintP&&G.hintP.every(t=>!t.gone&&t.el.classList.contains('hint'))){const q=G.hintP;G.hintP=null;clearHint();
+    const tapT=t=>{if(!G||G.over||t.gone||!t.free)return;const mate=G.bk.find(b=>b&&grp(b.face)===grp(t.face));if(!mate&&bkTiles().length>=BK)return;take(t,mate)};
+    tapT(q[0]);if(q[1])setTimeout(()=>tapT(q[1]),260);return}
   const r=solveLine(400),p=r.dead?null:(r.line||findMove());
   if(!p){stuck(true,r.dead);return} // no winning line from here: the hint is not spent
   clearHint();
-  G.hints--;G.usedHint++;p.forEach(t=>t.el.classList.add('hint'));sfx.ui();hud()}
+  G.hints--;G.usedHint++;G.hintP=p;p.forEach(t=>t.el.classList.add('hint'));sfx.ui();hud()}
 function shuffle(){if(TUT)return;if(!G||G.over)return;if(!G.shuf){offerAid('shuf',shuffle);return}clearHint();
   const L=live(),m=solvedShuffle();
   if(!m){sfx.bad();stuck(true);return} // cannot be saved by shuffling: do not spend it
