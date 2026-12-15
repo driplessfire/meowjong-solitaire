@@ -398,7 +398,7 @@ function applyStatic(){
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const root=document.documentElement;
 root.style.setProperty('--atlas',`url(${A.atlas})`);root.style.setProperty('--cal',`url(${A.cal})`);
-const VERSION='3.16.1';$('#verM').textContent='v'+VERSION;$('#verS').textContent='MEOWJONG SOLITAIRE v'+VERSION;
+const VERSION='3.16.2';$('#verM').textContent='v'+VERSION;$('#verS').textContent='MEOWJONG SOLITAIRE v'+VERSION;
 $('#logo').src=A.logo;$('#coinIc').src=A.i_bell;$('#balIc').src=A.i_bell;$('#gearIc').src=A.i_gear;$('#flameIc').src=A.i_flame;$('#homeIc').src=A.i_home;
 $$('.homeI').forEach(e=>e.src=A.i_home);
 $('#icCollar').style.backgroundImage=`url(${A.collar})`;$('#icTrophy').style.backgroundImage=`url(${A.trophy})`;
@@ -408,7 +408,7 @@ $('#icCollar').style.backgroundImage=`url(${A.collar})`;$('#icTrophy').style.bac
 const COATS=['Nube','Noche','Mandarina','Calicó','Esmoquin','Siamés','Humo','Fresa','Cielo','Atigrado'];
 const VARS=['Clásico','Lazo','Corona','Fiesta'];
 const COATD=['Blanco con orejas rosas','Negro de ojos dorados','Naranja atigrado','Blanco con manchas','Negro con hocico blanco','Crema con máscara marrón','Gris con hocico blanco','Rosa pastel','Azul pastel','Gris a rayas'];
-const SHOPCATS=[['bengali','Bengalí',121,300,'Dorado con manchas de leopardo'],['persa','Persa',125,300,'Peludo de cara chata']]; // id, name, first atlas column (= face id), price, description
+const SHOPCATS=[['bengali','Bengalí',121,900,'Dorado con manchas de leopardo'],['persa','Persa',125,900,'Peludo de cara chata']]; // id, name, first atlas column (= face id), price, description
 const shopCatOf=f=>SHOPCATS.find(c=>f>=c[2]&&f<c[2]+4);
 const catName=i=>specOf(i)?T(specOf(i)[1]):i>=121?T(shopCatOf(i)[1])+' · '+T(VARS[i-shopCatOf(i)[2]]):i>=49?T(COATS[packCoat(i)])+' · '+T(packOf(i)[1]):T(COATS[i>>2])+' · '+T(VARS[i&3]);
 const ORDER=[];for(let v=0;v<4;v++)for(let c=0;c<10;c++){const i=((v?c+9:c)%10)*4+v;if(i!==36)ORDER.push(i);}
@@ -761,8 +761,8 @@ const ov=(id,on)=>$('#'+id).classList.toggle('on',on);
 /* v3.14.0 (user): no packs for now. Every accessory / colour tile is sold on its own, and the shop shows a different selection each day:
    4 accessory tiles and 4 colour tiles picked at random among the ones the player does not have yet. The rows below are now families of tiles;
    price is PER TILE; the last field is how often it comes up (1 = normal). Unique colours (black bow only on Nube, white only on Noche) are rare and dear. */
-const PACKS=[['flor','Flor',101,10,25,'acc','',1],['bufanda','Bufanda',91,10,30,'acc','',1],['gorro','Gorro de Papá Noel',81,10,40,'acc','',1],['aureola','Aureola',111,10,50,'acc','',1],
-  ['cian','Lazo cian',59,10,20,'col','',1],['lila','Lazo lila',69,10,20,'col','',1],['negro','Lazo negro',79,1,150,'col','',.25],['blanco','Lazo blanco',80,1,150,'col','',.25]];
+const PACKS=[['flor','Flor',101,10,75,'acc','',1],['bufanda','Bufanda',91,10,90,'acc','',1],['gorro','Gorro de Papá Noel',81,10,120,'acc','',1],['aureola','Aureola',111,10,150,'acc','',1],
+  ['cian','Lazo cian',59,10,60,'col','',1],['lila','Lazo lila',69,10,60,'col','',1],['negro','Lazo negro',79,1,450,'col','',.25],['blanco','Lazo blanco',80,1,450,'col','',.25]];
 // owned shop tiles are in S.tiles; packs bought before v3.14.0 (and the old free Flor pack) become their tiles
 if(!Array.isArray(S.tiles))S.tiles=[];PACKS.forEach(p=>{if(S.shop[p[0]]){for(let k=0;k<p[3];k++)if(!S.tiles.includes(p[2]+k))S.tiles.push(p[2]+k);delete S.shop[p[0]]}});
 const SHOP_N=4,ADS_CAT=3;
@@ -772,7 +772,7 @@ function shopRot(){if(S.rot&&S.rot.d===dkey())return S.rot;const rng=mulberry(+d
     while(out.length<SHOP_N&&pool.length){let r=rng()*pool.reduce((a,x)=>a+x.w,0),i=0;while(i<pool.length-1&&(r-=pool[i].w)>0)i++;out.push(pool[i].f);pool.splice(i,1)}return out};
   S.rot={d:dkey(),acc:pick('acc'),col:pick('col')};save();return S.rot}
 const priceOf=f=>packOf(f)[4];
-const SPECIALS=[[129,'Arcoíris',400,''],[130,'Algodón de azúcar',400,''],[131,'Unicornio',500,'']];
+const SPECIALS=[[129,'Arcoíris',1200,''],[130,'Algodón de azúcar',1200,''],[131,'Unicornio',1500,'']];
 const specOf=f=>SPECIALS.find(x=>x[0]===f);
 const SHOP=PACKS;
 const packOf=f=>PACKS.find(p=>f>=p[2]&&f<p[2]+p[3]);
