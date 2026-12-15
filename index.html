@@ -397,7 +397,7 @@ function applyStatic(){
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const root=document.documentElement;
 root.style.setProperty('--atlas',`url(${A.atlas})`);root.style.setProperty('--cal',`url(${A.cal})`);
-const VERSION='3.14.1';$('#verM').textContent='v'+VERSION;$('#verS').textContent='MEOWJONG SOLITAIRE v'+VERSION;
+const VERSION='3.14.2';$('#verM').textContent='v'+VERSION;$('#verS').textContent='MEOWJONG SOLITAIRE v'+VERSION;
 $('#logo').src=A.logo;$('#coinIc').src=A.i_bell;$('#balIc').src=A.i_bell;$('#gearIc').src=A.i_gear;$('#flameIc').src=A.i_flame;$('#homeIc').src=A.i_home;
 $$('.homeI').forEach(e=>e.src=A.i_home);
 $('#icCollar').style.backgroundImage=`url(${A.collar})`;$('#icTrophy').style.backgroundImage=`url(${A.trophy})`;
@@ -913,7 +913,7 @@ function take(t,mate){
   t.anim=el.animate([{transform:'none'},{transform:`translate(${dx}px,${dy}px) scale(${k})`}],{duration:230,easing:'cubic-bezier(.3,.1,.3,1)',fill:'forwards'});
   t.anim.onfinish=()=>{if(!t.gone)return;el.style.display='none';
     if(mate){if(G.ghost[slot]===mate)G.ghost[slot]=null;sfx.match(combo);buzz(Math.min(22+3*combo,50));sparkle(p.x,p.y,18,4);
-      const f=document.createElement('div');f.className='float';f.textContent='+'+pts;f.style.left=p.x+'px';f.style.top=$('#game .stats').getBoundingClientRect().bottom-$('#app').getBoundingClientRect().top+16+'px';$('#app').appendChild(f);setTimeout(()=>{f.parentNode&&f.parentNode.removeChild(f)},1150);
+      const f=document.createElement('div');f.className='float';f.textContent='+'+pts;{const ar=$('#app').getBoundingClientRect(),sr=$('#gScore').parentElement.getBoundingClientRect();f.style.left=sr.left-ar.left+sr.width/2+'px';f.style.top=sr.bottom-ar.top+16+'px'}/* points come out under the PUNTOS box */;$('#app').appendChild(f);setTimeout(()=>{f.parentNode&&f.parentNode.removeChild(f)},1150);
       if(combo>=2){const cb=$('#combo');cb.textContent=T('¡COMBO x{0}!',combo);cb.classList.remove('on');void cb.offsetWidth;cb.classList.add('on')}}
     else t.landed=true;
     drawBasket()};
