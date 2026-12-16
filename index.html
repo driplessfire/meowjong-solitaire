@@ -198,7 +198,7 @@ html[lang=ja] body,html[lang=ko] body,html[lang=zh] body{font-family:'Silkscreen
 .price.adcat{background:#fff;color:var(--pinkd);box-shadow:0 3px 0 var(--depth);font-size:10px}
 .item.rare{border-color:var(--gold);box-shadow:0 4px 0 var(--depth),0 0 0 2px #ffe08a inset}
 .price.poor{background:#e9c3cf;box-shadow:0 3px 0 #cfa3b3}
-#lvGrid .lv.inf{grid-column:1/-1;aspect-ratio:auto;padding:12px 8px;font-size:18px;text-align:center}#lvGrid .lv.inf small{font-size:10px;font-weight:400;line-height:1.4}#lvGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;padding:4px 2px 10px}
+#lvGrid .lv.inf .ic{font-size:30px;line-height:.8;font-family:sans-serif;font-weight:900}#lvGrid .lv.inf small{font-size:9px;line-height:1}#lvGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;padding:4px 2px 10px}
 .lv{position:relative;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:17px;font-weight:700;
  background:var(--cream);border:2px solid var(--out);border-radius:8px;box-shadow:0 4px 0 var(--depth);color:var(--pinkd)}
 .lv:active{transform:translateY(3px)}
@@ -400,7 +400,7 @@ function applyStatic(){
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const root=document.documentElement;
 root.style.setProperty('--atlas',`url(${A.atlas})`);root.style.setProperty('--cal',`url(${A.cal})`);
-const VERSION='3.18.0';$('#verM').textContent='v'+VERSION;$('#verS').textContent='MEOWJONG SOLITAIRE v'+VERSION;
+const VERSION='3.18.1';$('#verM').textContent='v'+VERSION;$('#verS').textContent='MEOWJONG SOLITAIRE v'+VERSION;
 $('#logo').src=A.logo;$('#coinIc').src=A.i_bell;$('#balIc').src=A.i_bell;$('#gearIc').src=A.i_gear;$('#flameIc').src=A.i_flame;$('#homeIc').src=A.i_home;
 $$('.homeI').forEach(e=>e.src=A.i_home);
 $('#icCollar').style.backgroundImage=`url(${A.collar})`;$('#icTrophy').style.backgroundImage=`url(${A.trophy})`;
@@ -1252,8 +1252,10 @@ function renderLevels(){
     b.onclick=()=>{if(lock){sfx.bad();return}sfx.ui();playLevel(l)};
     if(isCur)cur=b;g.appendChild(b)}
   // v3.18.0 (user): endless mode after level 200. Levels 201+ reuse the boards of levels 101-200 (lvInfo) with new deals, at the hardest settings.
+  // v3.18.1 (user): a normal square in the 201 spot with the infinity sign instead of a number
   {const open=S.level>NLV||S.unlockAll,n=Math.max(S.level,NLV+1),b=document.createElement('button');b.className='lv inf'+(S.level>NLV?' cur':open?'':' lock');
-    b.innerHTML=`<span>∞ ${T('MODO INFINITO')}</span><small>${open?T('NIVEL {0}',n)+' · '+T('Tableros sin fin con la dificultad más alta.'):T('Supera el nivel 200 para desbloquearlo.')}</small>`;
+    b.title=T('MODO INFINITO')+' · '+T(open?'Tableros sin fin con la dificultad más alta.':'Supera el nivel 200 para desbloquearlo.');
+    b.innerHTML='<span class="ic">∞</span>'+(open?`<small>${n}</small>`:`<img src="${A.i_lock}" alt="">`);
     b.onclick=()=>{if(!open){sfx.bad();return}sfx.ui();playLevel(n)};if(S.level>NLV)cur=b;g.appendChild(b)}
   show('levels');
   const sc=g.parentElement;sc.scrollTop=cur?Math.max(0,cur.offsetTop-sc.clientHeight/2):sc.scrollHeight}
