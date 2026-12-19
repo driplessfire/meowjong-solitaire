@@ -30,8 +30,8 @@ android {
             if (ks) {
                 storeFile file(ks)
                 storePassword System.getenv("MEOWJONG_KEYSTORE_PASSWORD")
-                keyAlias System.getenv("MEOWJONG_KEY_ALIAS")
-                keyPassword System.getenv("MEOWJONG_KEY_PASSWORD")
+                keyAlias (System.getenv("MEOWJONG_KEY_ALIAS") ?: "meowjong")
+                keyPassword (System.getenv("MEOWJONG_KEY_PASSWORD") ?: System.getenv("MEOWJONG_KEYSTORE_PASSWORD"))
             }
         }
     }
