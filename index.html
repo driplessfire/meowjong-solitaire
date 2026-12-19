@@ -398,7 +398,7 @@ function applyStatic(){
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const root=document.documentElement;
 root.style.setProperty('--atlas',`url(${A.atlas})`);root.style.setProperty('--cal',`url(${A.cal})`);
-const VERSION='1.0.0';$('#verM').textContent='v'+VERSION;$('#verS').textContent='MEOWJONG SOLITAIRE v'+VERSION;
+const VERSION='1.0.1';$('#verM').textContent='v'+VERSION;$('#verS').textContent='MEOWJONG SOLITAIRE v'+VERSION;
 $('#logo').src=A.logo;$('#coinIc').src=A.i_bell;$('#balIc').src=A.i_bell;$('#gearIc').src=A.i_gear;$('#flameIc').src=A.i_flame;$('#homeIc').src=A.i_home;
 $$('.homeI').forEach(e=>e.src=A.i_home);
 $('#icCollar').style.backgroundImage=`url(${A.collar})`;$('#icTrophy').style.backgroundImage=`url(${A.trophy})`;
@@ -680,7 +680,7 @@ function streakNow(){let d=new Date(),n=0;if(!S.daily[dkey(d)])d.setDate(d.getDa
    unlock:  secret word; the checkout must send the buyer back to  <game url>?sinanuncios=<unlock>
    price:   text shown on the button, e.g. '2,99 €' (in the app it comes from Google Play) */
 const ADS={client:'',test:true,payUrl:'',unlock:'',price:'',every:3,minLevel:4};
-const APP={test:true,inter:'ca-app-pub-3940256099942544/1033173712',reward:'ca-app-pub-3940256099942544/5224354917',product:'remove_ads'};
+const APP={test:true,inter:'ca-app-pub-3070883623075548/9983344253',reward:'ca-app-pub-3070883623075548/5641095363',product:'remove_ads'};
 const NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
 const adsOn=()=>NATIVE||(!!ADS.client&&location.protocol.startsWith('http'));
 const canPay=()=>NATIVE?nBuy:!!ADS.payUrl;
