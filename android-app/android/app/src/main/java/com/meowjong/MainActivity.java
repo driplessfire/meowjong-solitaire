@@ -1,4 +1,4 @@
-package com.driplessfire.meowjong;
+package com.meowjong;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;

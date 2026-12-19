@@ -8,10 +8,10 @@ def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
 android {
-    namespace = "com.driplessfire.meowjong"
+    namespace = "com.meowjong"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.driplessfire.meowjong"
+        applicationId "com.meowjong"
         minSdkVersion rootProject.ext.minSdkVersion
         // versionCode must go up on every upload to Google Play (CI passes the build number)
         versionCode((project.findProperty("versionCode") ?: "1") as Integer)
