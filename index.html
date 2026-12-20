@@ -155,10 +155,8 @@ html[lang=ja] body,html[lang=ko] body,html[lang=zh] body{font-family:'Silkscreen
 .vers{display:flex;flex-wrap:wrap;gap:10px 9px;justify-content:center}
 .vers .tile{--s:2}
 .ver{display:flex;flex-direction:column;align-items:center;gap:5px}
-#ovCat .card{position:relative}#kBow{position:absolute;top:10px;right:10px;display:none;align-items:center;gap:5px;padding:5px 7px;font-size:10px;font-weight:700;color:var(--pinkd);background:#fff;border:2px solid var(--out);border-radius:8px;box-shadow:0 3px 0 var(--depth)}
-#kBowL{position:absolute;top:44px;right:10px;z-index:5;display:none;flex-direction:column;min-width:150px;background:#fff;border:2px solid var(--out);border-radius:8px;box-shadow:0 4px 0 var(--depth);overflow:hidden}#kBowL.on{display:flex}
-#kBowL button{display:flex;align-items:center;gap:8px;padding:9px 10px;font-size:11px;font-weight:700;color:var(--out);text-align:left;border-bottom:1px solid #f0d0dc}#kBowL button:last-child{border-bottom:0}#kBowL button.on{background:#ffe3ec}#kBowL button.no{opacity:.45}#kBowL small{margin-left:auto;font-size:9px;color:var(--pinkd)}
-.bdot{display:inline-block;width:13px;height:13px;border-radius:50%;border:2px solid var(--out);flex:none}
+.bowc{display:flex;gap:1px;justify-content:center;flex-wrap:nowrap;margin-top:-2px}.bowc .dot{width:20px;height:22px;padding:3px 2px;border-radius:50%;background:none;border:0;display:flex;align-items:center;justify-content:center}
+.bowc .dot i{display:block;flex:none;width:13px;height:13px;border-radius:50%;border:2px solid var(--out)}.bowc .dot.on i{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--pink)}.bowc .dot.no i{opacity:.3}
 .star{font-size:17px;line-height:1;color:#c9a3b5;font-family:sans-serif;min-height:20px}
 .star.on{color:#f0a800}
 .slot.buy+.star,.slot.lock+.star{font-size:8px;color:var(--pinkd);font-family:inherit}
@@ -367,7 +365,6 @@ const p=v.play();if(p&&p.catch)p.catch(()=>{v.muted=true;v.play().catch(end)});s
 </div></div>
 
 <div class="ov" id="ovCat"><div class="card">
-  <button id="kBow" class="btn"></button><div id="kBowL"></div>
   <h2 id="kTitle"></h2>
   <p id="kDesc" style="margin-bottom:4px"></p>
   <p class="note" id="kNote" style="margin:0 0 8px"></p>
@@ -421,7 +418,7 @@ function applyStatic(){
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const root=document.documentElement;
 root.style.setProperty('--atlas',`url(${A.atlas})`);root.style.setProperty('--cal',`url(${A.cal})`);
-const VERSION='1.1.7';$('#verM').textContent='v'+VERSION;$('#verS').textContent='MEOWJONG SOLITAIRE v'+VERSION;
+const VERSION='1.1.8';$('#verM').textContent='v'+VERSION;$('#verS').textContent='MEOWJONG SOLITAIRE v'+VERSION;
 $('#logo').src=A.logo;$('#coinIc').src=A.i_bell;$('#balIc').src=A.i_bell;$('#gearIc').src=A.i_gear;$('#flameIc').src=A.i_flame;$('#homeIc').src=A.i_home;
 $$('.homeI').forEach(e=>e.src=A.i_home);
 $('#icCollar').style.backgroundImage=`url(${A.collar})`;$('#icTrophy').style.backgroundImage=`url(${A.trophy})`;
@@ -1301,19 +1298,17 @@ function openCat(key){const b=breeds().find(x=>x.key===key);if(!b)return;catOpen
       sl.title=own||shop?catName(i):'???';w.appendChild(sl);
       const st=document.createElement('button');st.className='star'+(i===cov?' on':'');st.textContent=own?(i===cov?'★':'☆'):shop?T('TIENDA'):'?';
       st.onclick=()=>{if(!own){sl.onclick();return}(S.cover=S.cover||{})[b.key]=i;save();sfx.ui();renderCats()};w.appendChild(st);
+      // v1.1.8 (user): bow colours as dots always visible under the bow version (base + this coat's colours; not bought = faded, opens the shop)
+      if(!shop&&b.cols&&b.cols.length&&i===b.play[1]&&own){const c=i>>2,cur=bowOf(c),row=document.createElement('div');row.className='bowc';
+        [i,...b.cols].forEach(f=>{const have=f===i||hasCat(f),d=document.createElement('button');d.className='dot'+(f===cur?' on':'')+(have?'':' no');
+          d.innerHTML=`<i style="background:${BOWHEX[f===i?'base':packOf(f)[0]]}"></i>`;d.title=f===i?T('Básico'):T(packOf(f)[1])+(have?'':' · '+T('TIENDA'));
+          d.onclick=e=>{e.stopPropagation();if(!have){sfx.ui();ov('ovCat',false);catTab(true);return}if(f===cur)return;(S.bow=S.bow||{})[c]=f;save();sfx.ui();
+            const bx=$('#catList'),y=bx.scrollTop,k=$('#ovCat .card'),ky=k.scrollTop;renderCats();bx.scrollTop=y;k.scrollTop=ky};row.appendChild(d)});
+        w.appendChild(row)}
       box.appendChild(w)})};
   $('#kPlayH').style.display=$('#kPlay').style.display=b.play.length?'':'none';
   $('#kShopH').style.display=$('#kShop').style.display=b.shop.length?'':'none';
   fill($('#kPlay'),b.play,false);fill($('#kShop'),b.shop,true);
-  /* v1.1.7 (user): the bow colour is picked in a drop-down at the top right of the panel, only for cats that have bow colours and whose bow is won */
-  const kb=$('#kBow'),kl=$('#kBowL'),base=b.play[1];kl.classList.remove('on');
-  if(b.cols&&b.cols.length&&hasCat(base)){const c=base>>2,cur=bowOf(c),hex=f=>BOWHEX[f===base?'base':packOf(f)[0]],nm=f=>f===base?T('Básico'):T(packOf(f)[1]);
-    kb.style.display='flex';kb.innerHTML=`${up(T('Lazo'))} <i class="bdot" style="background:${hex(cur)}"></i> ▾`;
-    kl.innerHTML='';[base,...b.cols].forEach(f=>{const have=f===base||hasCat(f),o=document.createElement('button');o.className=(f===cur?'on':'')+(have?'':' no');
-      o.innerHTML=`<i class="bdot" style="background:${hex(f)}"></i>${up(nm(f))}${have?(f===cur?'<small>✓</small>':''):`<small>${T('TIENDA')}</small>`}`;
-      o.onclick=e=>{e.stopPropagation();if(!have){sfx.ui();ov('ovCat',false);catTab(true);return}(S.bow=S.bow||{})[c]=f;save();sfx.ui();renderCats();openCat(b.key)};kl.appendChild(o)});
-    kb.onclick=e=>{e.stopPropagation();sfx.ui();kl.classList.toggle('on')}}
-  else kb.style.display='none';
   ov('ovCat',true)}
 
 /* ---------- level select ---------- */
@@ -1393,7 +1388,7 @@ const buyNoAds=()=>{if(S.noAds||!canPay()){sfx.bad();return}sfx.ui();
 on('#setPriv',()=>{sfx.ui();if(nAd)nAd.showPrivacyOptionsForm().catch(()=>{})});
 on('#buyNoAds',buyNoAds);on('#setNoAds',buyNoAds);
 on('#wAgain',()=>{ov('ovWin',false);parts=[];again()});
-on('#howOk',()=>ov('ovHow',false));on('#kOk',()=>{sfx.ui();catOpen=null;ov('ovCat',false)});$('#ovCat').addEventListener('click',()=>$('#kBowL').classList.remove('on'));on('#iOk',()=>ov('ovInfo',false));
+on('#howOk',()=>ov('ovHow',false));on('#kOk',()=>{sfx.ui();catOpen=null;ov('ovCat',false)});on('#iOk',()=>ov('ovInfo',false));
 on('#bGear',()=>{sfx.ui();$('#setLang').textContent=T('IDIOMA')+': '+LANGS.find(x=>x[0]===LANG)[1];$('#setNoAds').style.display=adsOn()&&canPay()&&!S.noAds?'':'none';$('#setPriv').style.display=NATIVE&&nPriv?'':'none';$('#setNoAds').textContent=T('QUITAR ANUNCIOS')+(ADS.price?' · '+ADS.price:'');$('#swSound').classList.toggle('on',S.sound);$('#swMusic').classList.toggle('on',S.music!==false);$('#swVib').classList.toggle('on',S.vib!==false);$('#togVib').style.display=canVib?'':'none';$('#noVib').style.display=canVib?'none':'block';$('#setReset').textContent=T('BORRAR PROGRESO');ov('ovSet',true)});
 on('#swVib',()=>{S.vib=S.vib===false;$('#swVib').classList.toggle('on',S.vib);save();sfx.ui();buzz(25)});
 on('#swSound',()=>{S.sound=!S.sound;$('#swSound').classList.toggle('on',S.sound);save();sfx.ui()});
