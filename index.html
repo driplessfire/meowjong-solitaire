@@ -289,7 +289,7 @@ const p=v.play();if(p&&p.catch)p.catch(()=>{v.muted=true;v.play().catch(end)});s
 
 <section class="screen" id="levels">
   <div class="hdr"><button class="box hbtn btn back"><img class="homeI" alt=""></button><div class="box htitle"><b>NIVELES</b><span id="lvCount"></span></div><div style="width:44px"></div></div>
-  <div class="scroll"><p class="note">Toca un nivel superado para repetirlo. El punto dorado marca los niveles que traen un gato nuevo.</p><div id="lvGrid"></div></div>
+  <div class="scroll"><div id="lvGrid"></div></div>
 </section>
 
 <section class="screen" id="daily">
@@ -408,7 +408,7 @@ function applyStatic(){
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const root=document.documentElement;
 root.style.setProperty('--atlas',`url(${A.atlas})`);root.style.setProperty('--cal',`url(${A.cal})`);
-const VERSION='1.1.1';$('#verM').textContent='v'+VERSION;$('#verS').textContent='MEOWJONG SOLITAIRE v'+VERSION;
+const VERSION='1.1.2';$('#verM').textContent='v'+VERSION;$('#verS').textContent='MEOWJONG SOLITAIRE v'+VERSION;
 $('#logo').src=A.logo;$('#coinIc').src=A.i_bell;$('#balIc').src=A.i_bell;$('#gearIc').src=A.i_gear;$('#flameIc').src=A.i_flame;$('#homeIc').src=A.i_home;
 $$('.homeI').forEach(e=>e.src=A.i_home);
 $('#icCollar').style.backgroundImage=`url(${A.collar})`;$('#icTrophy').style.backgroundImage=`url(${A.trophy})`;
