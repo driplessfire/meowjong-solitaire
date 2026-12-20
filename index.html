@@ -155,7 +155,10 @@ html[lang=ja] body,html[lang=ko] body,html[lang=zh] body{font-family:'Silkscreen
 .vers{display:flex;flex-wrap:wrap;gap:10px 9px;justify-content:center}
 .vers .tile{--s:2}
 .ver{display:flex;flex-direction:column;align-items:center;gap:5px}
-.bowc{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;max-width:76px}.bowc .dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--out);padding:0}.bowc .dot.on{outline:2px solid var(--pink);outline-offset:1px}.bowc .dot.no{opacity:.3}
+#ovCat .card{position:relative}#kBow{position:absolute;top:10px;right:10px;display:none;align-items:center;gap:5px;padding:5px 7px;font-size:10px;font-weight:700;color:var(--pinkd);background:#fff;border:2px solid var(--out);border-radius:8px;box-shadow:0 3px 0 var(--depth)}
+#kBowL{position:absolute;top:44px;right:10px;z-index:5;display:none;flex-direction:column;min-width:150px;background:#fff;border:2px solid var(--out);border-radius:8px;box-shadow:0 4px 0 var(--depth);overflow:hidden}#kBowL.on{display:flex}
+#kBowL button{display:flex;align-items:center;gap:8px;padding:9px 10px;font-size:11px;font-weight:700;color:var(--out);text-align:left;border-bottom:1px solid #f0d0dc}#kBowL button:last-child{border-bottom:0}#kBowL button.on{background:#ffe3ec}#kBowL button.no{opacity:.45}#kBowL small{margin-left:auto;font-size:9px;color:var(--pinkd)}
+.bdot{display:inline-block;width:13px;height:13px;border-radius:50%;border:2px solid var(--out);flex:none}
 .star{font-size:17px;line-height:1;color:#c9a3b5;font-family:sans-serif;min-height:20px}
 .star.on{color:#f0a800}
 .slot.buy+.star,.slot.lock+.star{font-size:8px;color:var(--pinkd);font-family:inherit}
@@ -364,6 +367,7 @@ const p=v.play();if(p&&p.catch)p.catch(()=>{v.muted=true;v.play().catch(end)});s
 </div></div>
 
 <div class="ov" id="ovCat"><div class="card">
+  <button id="kBow" class="btn"></button><div id="kBowL"></div>
   <h2 id="kTitle"></h2>
   <p id="kDesc" style="margin-bottom:4px"></p>
   <p class="note" id="kNote" style="margin:0 0 8px"></p>
@@ -417,7 +421,7 @@ function applyStatic(){
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const root=document.documentElement;
 root.style.setProperty('--atlas',`url(${A.atlas})`);root.style.setProperty('--cal',`url(${A.cal})`);
-const VERSION='1.1.6';$('#verM').textContent='v'+VERSION;$('#verS').textContent='MEOWJONG SOLITAIRE v'+VERSION;
+const VERSION='1.1.7';$('#verM').textContent='v'+VERSION;$('#verS').textContent='MEOWJONG SOLITAIRE v'+VERSION;
 $('#logo').src=A.logo;$('#coinIc').src=A.i_bell;$('#balIc').src=A.i_bell;$('#gearIc').src=A.i_gear;$('#flameIc').src=A.i_flame;$('#homeIc').src=A.i_home;
 $$('.homeI').forEach(e=>e.src=A.i_home);
 $('#icCollar').style.backgroundImage=`url(${A.collar})`;$('#icTrophy').style.backgroundImage=`url(${A.trophy})`;
@@ -953,7 +957,7 @@ function renderMenu(){
   const pool=shuffleArr((own.length>=9?own:[...own,0,4,8,12,16,20,24,28,32,5,29,33].filter((v,i,a)=>a.indexOf(v)===i)),rng);
   let k=0;const W=4*24+2;
   const rowsN=[4,3,2,1];
-  rowsN.forEach((n,z)=>{for(let c=0;c<n;c++){const top=n===1;const t=mkTile(top?S.fav:pool[k++%pool.length],s,top?'sel':'');
+  rowsN.forEach((n,z)=>{for(let c=0;c<n;c++){const top=n===1;const t=mkTile(shown(top?S.fav:pool[k++%pool.length]),s,top?'sel':'');
     t.style.left=((4-n)*12+c*24)*s+'px';t.style.top=((3-z)*24)*s+'px';t.style.zIndex=z+1;inn.appendChild(t)}});
   inn.style.width=W*s+'px';inn.style.height=(3*24+37)*s+'px';
 }
@@ -1193,7 +1197,7 @@ function win(){
   $('#wTitle').textContent=T(['¡BIEN HECHO!','¡PURR-FECTO!','¡MIAU-RAVILLOSO!'][stars-1]);
   $('#wSub').textContent=T('{0} COMPLETADO',isDaily?T('DESAFÍO DIARIO'):T('NIVEL {0}',G.level));
   $('#stars').innerHTML=[0,1,2].map(i=>`<img class="${i<stars?'':'no'}" src="${A.bigstar}" alt="">`).join('');
-  const wc=$('#winCat');wc.innerHTML='';wc.appendChild(mkTile(got??S.fav,4,'head'));
+  const wc=$('#winCat');wc.innerHTML='';wc.appendChild(mkTile(got??shown(S.fav),4,'head'));
   $('#winNew').innerHTML=got!=null?`${T('¡NUEVO GATO PARA TU ÁLBUM!')}<br><b>${up(catName(got))}</b>`:(S.owned.length>=40?T('¡Colección completa!'):'');
   $('#wScore').textContent=G.score+` (+${bonus} ${T('BONUS')})`;$('#wTime').textContent=fmt(G.time);$('#wCombo').textContent='x'+G.best;$('#wBells').textContent='+'+bells;
   $('#wNext').textContent=T(isDaily?'VOLVER AL MENÚ':'SIGUIENTE');$('#wAgain').textContent=T(isDaily?'JUGAR OTRA VEZ':'REPETIR NIVEL');
@@ -1253,13 +1257,14 @@ const breedOf=i=>breeds().find(b=>b.play.includes(i)||b.shop.includes(i));
 function trimTeam(){const n={},out=[];for(let k=S.team.length-1;k>=0;k--){const c=S.team[k],b=breedOf(c),key=b?b.key:'?';n[key]=(n[key]||0)+1;if(n[key]<=picksNow())out.unshift(c)}S.team=out}
 function teamTap(i){const on=catState(i);S.team=(S.team||[]).filter(x=>x!==i);if(!on){S.team.push(i);trimTeam()}sfx.ui();
   const t=teamNow();if(t.length)S.fav=t[0];save();const b=$('#catList'),y=b.scrollTop,k=$('#ovCat .card'),ky=k.scrollTop;renderCats();b.scrollTop=y;k.scrollTop=ky}
-const catSlot=(sl,i)=>{const st=catState(i);sl.className='slot'+(st?' fav':'');sl.appendChild(mkTile(i<40&&(i&3)===1?bowOf(i>>2):i,2,st?'sel':''))};   // the bow shows its chosen colour
+const catSlot=(sl,i)=>{const st=catState(i);sl.className='slot'+(st?' fav':'');sl.appendChild(mkTile(shown(i),2,st?'sel':''))};   // the bow shows its chosen colour
 /* album: one cover tile per cat ("breed": the ten coats, the shop cats, each special). Tapping it opens a panel with every version of that cat:
    the ones won by playing (hidden until won), and the ones from the shop (packs, colours, bought cats). In the panel a tap on an owned version
    cycles in play / heart / out, and its star makes it the cover shown in the album (S.cover[key]). */
 /* v1.1.6 (user): bow colours are not separate versions any more. Each coat has ONE bow version (its Lazo tile, the basic colour); the colours
    bought in the shop are options of that bow, chosen in the cat's panel (S.bow[coat] = colour tile). Only the chosen colour is dealt. */
 const BOWHEX={base:'#ff5c8a',cian:'#4fd2f0',lila:'#a974ff',negro:'#3b3040',blanco:'#f4eef2'};
+const shown=i=>i<40&&(i&3)===1?bowOf(i>>2):i;   // a tile as the player sees it: the bow in its chosen colour
 const bowCols=c=>PACKS.filter(p=>p[5]==='col'&&(p[3]>1||p[2]===79+c)).map(p=>p[3]>1?p[2]+c:p[2]);
 const bowOf=c=>{const f=(S.bow||{})[c];return f!==undefined&&bowCols(c).includes(f)&&hasCat(f)?f:c*4+1};
 const isBowCol=f=>PACKS.some(p=>p[5]==='col'&&f>=p[2]&&f<p[2]+p[3]);
@@ -1271,12 +1276,12 @@ let catOpen=null;
 function renderCats(){
   $('#catCount').textContent=`${S.owned.length} / 40`;
   {const t=teamNow(),fb=$('#favName'),all=myCats();fb.innerHTML='';$('#favLbl').textContent=T('CON CORAZÓN: {0}',t.length);
-    t.slice(0,5).forEach(i=>fb.appendChild(mkTile(i,1,'st')));if(t.length>5){const m=document.createElement('span');m.textContent='+'+(t.length-5);fb.appendChild(m)}}
+    t.slice(0,5).forEach(i=>fb.appendChild(mkTile(shown(i),1,'st')));if(t.length>5){const m=document.createElement('span');m.textContent='+'+(t.length-5);fb.appendChild(m)}}
   const box=$('#catList');box.innerHTML=`<p class="note">${T('Toca un gato para ver sus versiones y elegir con el corazón las que salen en los tableros. Todos tus gatos salen en cada partida.')}</p>`;
   const grid=document.createElement('div');grid.className='bgrid';box.appendChild(grid);
   breeds().forEach(b=>{const all=[...b.play,...b.shop],have=all.filter(hasCat),cov=coverOf(b),known=have.length>0||!b.play.length,d=document.createElement('button');d.className='box breed';
     const sl=document.createElement('div');sl.className='slot'+(cov===undefined?' lock':'');
-    if(cov!==undefined)sl.appendChild(mkTile(cov,2));else if(b.play.length){sl.appendChild(mkTile(48,2,'dim'));sl.appendChild(mkTile(b.play[0],2,'head'))}else{sl.appendChild(mkTile(48,2,'dim'));const h=mkTile(b.shop[0],2,'head');h.style.filter='brightness(0) opacity(.28)';sl.appendChild(h)}
+    if(cov!==undefined)sl.appendChild(mkTile(shown(cov),2));else if(b.play.length){sl.appendChild(mkTile(48,2,'dim'));sl.appendChild(mkTile(b.play[0],2,'head'))}else{sl.appendChild(mkTile(48,2,'dim'));const h=mkTile(b.shop[0],2,'head');h.style.filter='brightness(0) opacity(.28)';sl.appendChild(h)}
     d.appendChild(sl);const hearts=have.filter(i=>catState(i)===1).length;
     d.insertAdjacentHTML('beforeend',`<b>${known?up(T(b.name)):'???'}</b><small>${have.length}/${all.length}${have.length>1?' <i>♥</i>'+hearts+'/'+Math.min(picksNow(),have.length):''}</small>`);
     d.onclick=()=>{if(!known){sfx.bad();return}sfx.ui();openCat(b.key)};grid.appendChild(d)});
@@ -1296,15 +1301,20 @@ function openCat(key){const b=breeds().find(x=>x.key===key);if(!b)return;catOpen
       sl.title=own||shop?catName(i):'???';w.appendChild(sl);
       const st=document.createElement('button');st.className='star'+(i===cov?' on':'');st.textContent=own?(i===cov?'★':'☆'):shop?T('TIENDA'):'?';
       st.onclick=()=>{if(!own){sl.onclick();return}(S.cover=S.cover||{})[b.key]=i;save();sfx.ui();renderCats()};w.appendChild(st);
-      if(!shop&&b.cols&&b.cols.length&&i===b.play[1]&&own){const c=i>>2,cur=bowOf(c),row=document.createElement('div');row.className='bowc';
-        [i,...b.cols].forEach(f=>{const have=f===i||hasCat(f),d=document.createElement('button');d.className='dot'+(f===cur?' on':'')+(have?'':' no');d.style.background=BOWHEX[f===i?'base':packOf(f)[0]];
-          d.title=f===i?T('Básico'):T(packOf(f)[1])+(have?'':' · '+T('TIENDA'));
-          d.onclick=()=>{if(!have){sfx.ui();ov('ovCat',false);catTab(true);return}(S.bow=S.bow||{})[c]=f;save();sfx.ui();renderCats();openCat(b.key)};row.appendChild(d)});
-        w.appendChild(row)}
       box.appendChild(w)})};
   $('#kPlayH').style.display=$('#kPlay').style.display=b.play.length?'':'none';
   $('#kShopH').style.display=$('#kShop').style.display=b.shop.length?'':'none';
-  fill($('#kPlay'),b.play,false);fill($('#kShop'),b.shop,true);ov('ovCat',true)}
+  fill($('#kPlay'),b.play,false);fill($('#kShop'),b.shop,true);
+  /* v1.1.7 (user): the bow colour is picked in a drop-down at the top right of the panel, only for cats that have bow colours and whose bow is won */
+  const kb=$('#kBow'),kl=$('#kBowL'),base=b.play[1];kl.classList.remove('on');
+  if(b.cols&&b.cols.length&&hasCat(base)){const c=base>>2,cur=bowOf(c),hex=f=>BOWHEX[f===base?'base':packOf(f)[0]],nm=f=>f===base?T('Básico'):T(packOf(f)[1]);
+    kb.style.display='flex';kb.innerHTML=`${up(T('Lazo'))} <i class="bdot" style="background:${hex(cur)}"></i> ▾`;
+    kl.innerHTML='';[base,...b.cols].forEach(f=>{const have=f===base||hasCat(f),o=document.createElement('button');o.className=(f===cur?'on':'')+(have?'':' no');
+      o.innerHTML=`<i class="bdot" style="background:${hex(f)}"></i>${up(nm(f))}${have?(f===cur?'<small>✓</small>':''):`<small>${T('TIENDA')}</small>`}`;
+      o.onclick=e=>{e.stopPropagation();if(!have){sfx.ui();ov('ovCat',false);catTab(true);return}(S.bow=S.bow||{})[c]=f;save();sfx.ui();renderCats();openCat(b.key)};kl.appendChild(o)});
+    kb.onclick=e=>{e.stopPropagation();sfx.ui();kl.classList.toggle('on')}}
+  else kb.style.display='none';
+  ov('ovCat',true)}
 
 /* ---------- level select ---------- */
 function renderLevels(){
@@ -1383,7 +1393,7 @@ const buyNoAds=()=>{if(S.noAds||!canPay()){sfx.bad();return}sfx.ui();
 on('#setPriv',()=>{sfx.ui();if(nAd)nAd.showPrivacyOptionsForm().catch(()=>{})});
 on('#buyNoAds',buyNoAds);on('#setNoAds',buyNoAds);
 on('#wAgain',()=>{ov('ovWin',false);parts=[];again()});
-on('#howOk',()=>ov('ovHow',false));on('#kOk',()=>{sfx.ui();catOpen=null;ov('ovCat',false)});on('#iOk',()=>ov('ovInfo',false));
+on('#howOk',()=>ov('ovHow',false));on('#kOk',()=>{sfx.ui();catOpen=null;ov('ovCat',false)});$('#ovCat').addEventListener('click',()=>$('#kBowL').classList.remove('on'));on('#iOk',()=>ov('ovInfo',false));
 on('#bGear',()=>{sfx.ui();$('#setLang').textContent=T('IDIOMA')+': '+LANGS.find(x=>x[0]===LANG)[1];$('#setNoAds').style.display=adsOn()&&canPay()&&!S.noAds?'':'none';$('#setPriv').style.display=NATIVE&&nPriv?'':'none';$('#setNoAds').textContent=T('QUITAR ANUNCIOS')+(ADS.price?' · '+ADS.price:'');$('#swSound').classList.toggle('on',S.sound);$('#swMusic').classList.toggle('on',S.music!==false);$('#swVib').classList.toggle('on',S.vib!==false);$('#togVib').style.display=canVib?'':'none';$('#noVib').style.display=canVib?'none':'block';$('#setReset').textContent=T('BORRAR PROGRESO');ov('ovSet',true)});
 on('#swVib',()=>{S.vib=S.vib===false;$('#swVib').classList.toggle('on',S.vib);save();sfx.ui();buzz(25)});
 on('#swSound',()=>{S.sound=!S.sound;$('#swSound').classList.toggle('on',S.sound);save();sfx.ui()});
