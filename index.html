@@ -151,6 +151,7 @@ html[lang=ja] body,html[lang=ko] body,html[lang=zh] body{font-family:'Silkscreen
 .breed b{font-size:9px;color:var(--pinkd);font-weight:400;white-space:nowrap;max-width:100%;margin-top:3px}
 .breed small{font-size:9px;color:#a0758a}
 .breed small i{color:var(--pink);font-style:normal;font-family:sans-serif}
+.colArr{position:absolute;right:-6px;bottom:-4px;z-index:3;width:22px;height:22px;padding:0;font-size:14px;line-height:18px;font-family:sans-serif;color:#fff;background:var(--pink);border:2px solid var(--out);border-radius:50%;box-shadow:0 2px 0 var(--pinkd)}.colArr.on{transform:rotate(180deg)}
 .kcol{display:flex;flex-wrap:wrap;gap:8px 6px;justify-content:center}.kcol .cv{display:flex;flex-direction:column;align-items:center;gap:4px;width:56px}.kcol .price{font-size:9px;padding:4px 0 2px;gap:2px}.kcol .price img{width:12px;height:12px}.kcol .note{font-size:10px;margin:0}
 .kh{font-size:12px;color:var(--ink);margin:10px 0 8px;text-align:left}
 .vers{display:flex;flex-wrap:wrap;gap:10px 9px;justify-content:center}
@@ -420,7 +421,7 @@ function applyStatic(){
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const root=document.documentElement;
 root.style.setProperty('--atlas',`url(${A.atlas})`);root.style.setProperty('--cal',`url(${A.cal})`);
-const VERSION='1.1.10';$('#verM').textContent='v'+VERSION;$('#verS').textContent='MEOWJONG SOLITAIRE v'+VERSION;
+const VERSION='1.1.11';$('#verM').textContent='v'+VERSION;$('#verS').textContent='MEOWJONG SOLITAIRE v'+VERSION;
 $('#logo').src=A.logo;$('#coinIc').src=A.i_bell;$('#balIc').src=A.i_bell;$('#gearIc').src=A.i_gear;$('#flameIc').src=A.i_flame;$('#homeIc').src=A.i_home;
 $$('.homeI').forEach(e=>e.src=A.i_home);
 $('#icCollar').style.backgroundImage=`url(${A.collar})`;$('#icTrophy').style.backgroundImage=`url(${A.trophy})`;
@@ -1303,8 +1304,9 @@ function renderCats(){
     for(let k=0;k<4;k++){const sl=document.createElement('div');sl.className='slot';sl.appendChild(mkTile(b+k,2));row.appendChild(sl)}box.appendChild(row)});
   if(catOpen&&$('#ovCat').classList.contains('on'))openCat(catOpen);
 }
+let colOpen=false;   // the bow colours are shown only after tapping the arrow on the bow
 const keepCat=()=>{const bx=$('#catList'),y=bx.scrollTop,k=$('#ovCat .card'),ky=k.scrollTop;renderCats();bx.scrollTop=y;k.scrollTop=ky};   // redraw the album and the open panel without jumping
-function openCat(key){const b=breeds().find(x=>x.key===key);if(!b)return;catOpen=key;
+function openCat(key){const b=breeds().find(x=>x.key===key);if(!b)return;if(catOpen!==key)colOpen=false;catOpen=key;
   $('#kNote').textContent=T('Elige con el corazón hasta {0} versiones: son las que salen en los tableros. Si eliges menos, el juego escoge las demás. La estrella elige la que se ve en el álbum.',picksNow());$('#kTitle').textContent=up(T(b.name));$('#kDesc').textContent=b.desc?T(b.desc):'';const cov=coverOf(b);
   const fill=(box,list,shop)=>{box.innerHTML='';list.forEach(i=>{const own=hasCat(i),w=document.createElement('div');w.className='ver';const sl=document.createElement('button');
       if(own){catSlot(sl,i);sl.onclick=()=>teamTap(i)}
@@ -1314,20 +1316,15 @@ function openCat(key){const b=breeds().find(x=>x.key===key);if(!b)return;catOpen
       sl.title=own||shop?catName(i):'???';w.appendChild(sl);
       const st=document.createElement('button');st.className='star'+(i===cov?' on':'');st.textContent=own?(i===cov?'★':'☆'):shop?T('TIENDA'):'?';
       st.onclick=()=>{if(!own){sl.onclick();return}(S.cover=S.cover||{})[b.key]=i;save();sfx.ui();renderCats()};w.appendChild(st);
-      /* v1.1.9 (user): under the bow, one dot for each OTHER colour the player owns (the basic one included when another colour is worn).
-         Nothing when only the basic colour is owned; colours not bought are not shown. Tapping a dot puts that colour on the bow. */
-      if(!shop&&b.cols&&b.cols.length&&i===b.play[1]&&own){const c=i>>2,cur=bowOf(c),opts=[i,...b.cols].filter(f=>(f===i||hasCat(f))&&f!==cur),row=document.createElement('div');row.className='bowc';
-        opts.forEach(f=>{const have=true,d=document.createElement('button');d.className='dot';
-          d.innerHTML=`<i style="background:${BOWHEX[f===i?'base':packOf(f)[0]]}"></i>`;d.title=f===i?T('Básico'):T(packOf(f)[1])+(have?'':' · '+T('TIENDA'));
-          d.onclick=e=>{e.stopPropagation();if(!have){sfx.ui();ov('ovCat',false);catTab(true);return}if(f===cur)return;(S.bow=S.bow||{})[c]=f;save();sfx.ui();
-            const bx=$('#catList'),y=bx.scrollTop,k=$('#ovCat .card'),ky=k.scrollTop;renderCats();bx.scrollTop=y;k.scrollTop=ky};row.appendChild(d)});
-        if(opts.length)w.appendChild(row)}
+      // v1.1.11 (user): a small down arrow at the bottom right of the bow opens its colours with their prices (replaces the dots)
+      if(!shop&&b.cols&&b.cols.length&&i===b.play[1]&&own){const ar=document.createElement('button');ar.className='colArr'+(colOpen?' on':'');ar.textContent='▾';ar.title=T('COLORES DEL LAZO');
+        ar.onclick=e=>{e.stopPropagation();sfx.ui();colOpen=!colOpen;openCat(b.key)};sl.appendChild(ar)}
       box.appendChild(w)})};
   $('#kPlayH').style.display=$('#kPlay').style.display=b.play.length?'':'none';
   $('#kShopH').style.display=$('#kShop').style.display=b.shop.length?'':'none';
   fill($('#kPlay'),b.play,false);fill($('#kShop'),b.shop,true);
   /* v1.1.10 (user): every colour of this cat's bow in one place: the one worn (PUESTO), the ones owned (PONER) and the ones to buy (price) */
-  {const kc=$('#kCol'),has=b.cols&&b.cols.length;$('#kColH').style.display=kc.style.display=has?'':'none';kc.innerHTML='';
+  {const kc=$('#kCol'),has=b.cols&&b.cols.length&&(colOpen||!hasCat(b.play[1]));$('#kColH').style.display=kc.style.display=has?'':'none';kc.innerHTML='';
     if(has){const base=b.play[1],c=base>>2;
       if(!hasCat(base))kc.innerHTML=`<p class="note">${T('Consigue el lazo jugando para poder cambiarle el color.')}</p>`;
       else{const cur=bowOf(c);[base,...b.cols].forEach(f=>{const own=f===base||hasCat(f),v=document.createElement('div');v.className='cv';{const sl=document.createElement('div');sl.className='slot';sl.appendChild(mkTile(f,2,f===cur?'sel':''));v.appendChild(sl)}
@@ -1413,7 +1410,7 @@ const buyNoAds=()=>{if(S.noAds||!canPay()){sfx.bad();return}sfx.ui();
 on('#setPriv',()=>{sfx.ui();if(nAd)nAd.showPrivacyOptionsForm().catch(()=>{})});
 on('#buyNoAds',buyNoAds);on('#setNoAds',buyNoAds);
 on('#wAgain',()=>{ov('ovWin',false);parts=[];again()});
-on('#howOk',()=>ov('ovHow',false));on('#kOk',()=>{sfx.ui();catOpen=null;ov('ovCat',false)});on('#iOk',()=>ov('ovInfo',false));
+on('#howOk',()=>ov('ovHow',false));on('#kOk',()=>{sfx.ui();catOpen=null;colOpen=false;ov('ovCat',false)});on('#iOk',()=>ov('ovInfo',false));
 on('#bGear',()=>{sfx.ui();$('#setLang').textContent=T('IDIOMA')+': '+LANGS.find(x=>x[0]===LANG)[1];$('#setNoAds').style.display=adsOn()&&canPay()&&!S.noAds?'':'none';$('#setPriv').style.display=NATIVE&&nPriv?'':'none';$('#setNoAds').textContent=T('QUITAR ANUNCIOS')+(ADS.price?' · '+ADS.price:'');$('#swSound').classList.toggle('on',S.sound);$('#swMusic').classList.toggle('on',S.music!==false);$('#swVib').classList.toggle('on',S.vib!==false);$('#togVib').style.display=canVib?'':'none';$('#noVib').style.display=canVib?'none':'block';$('#setReset').textContent=T('BORRAR PROGRESO');ov('ovSet',true)});
 on('#swVib',()=>{S.vib=S.vib===false;$('#swVib').classList.toggle('on',S.vib);save();sfx.ui();buzz(25)});
 on('#swSound',()=>{S.sound=!S.sound;$('#swSound').classList.toggle('on',S.sound);save();sfx.ui()});
