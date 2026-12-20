@@ -421,7 +421,7 @@ function applyStatic(){
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const root=document.documentElement;
 root.style.setProperty('--atlas',`url(${A.atlas})`);root.style.setProperty('--cal',`url(${A.cal})`);
-const VERSION='1.1.11';$('#verM').textContent='v'+VERSION;$('#verS').textContent='MEOWJONG SOLITAIRE v'+VERSION;
+const VERSION='1.1.12';$('#verM').textContent='v'+VERSION;$('#verS').textContent='MEOWJONG SOLITAIRE v'+VERSION;
 $('#logo').src=A.logo;$('#coinIc').src=A.i_bell;$('#balIc').src=A.i_bell;$('#gearIc').src=A.i_gear;$('#flameIc').src=A.i_flame;$('#homeIc').src=A.i_home;
 $$('.homeI').forEach(e=>e.src=A.i_home);
 $('#icCollar').style.backgroundImage=`url(${A.collar})`;$('#icTrophy').style.backgroundImage=`url(${A.trophy})`;
@@ -1230,13 +1230,8 @@ function renderShop(){$('#balTxt').innerHTML=T('TIENES {0} CASCABELES',`<b>${S.b
     list.forEach(f=>{const pk=packOf(f),d=document.createElement('div');d.className='box item'+(pk[7]<1?' rare':'');d.appendChild(mkTile(f,2,'st'));
       d.insertAdjacentHTML('beforeend',`<div class="nmi">${up(T(COATS[packCoat(f)]))}<br><small>${up(T(pk[1]))}${pk[7]<1?' · <b class="pinktxt">'+T('ÚNICO')+'</b>':''}</small></div>`);
       buyBtn(d,(S.tiles||[]).includes(f),priceOf(f),()=>{(S.tiles=S.tiles||[]).push(f);if(isBowCol(f))(S.bow=S.bow||{})[packCoat(f)]=f});box.appendChild(d)})});
-  // fixed colour shelf: every colour of the bows the player has won, always on sale; bought ones say TUYO
-  {const cols=COATS.flatMap((n,c)=>colOk(bowCols(c)[0])?bowCols(c):[]),lockedN=COATS.filter((n,c)=>!S.owned.includes(c*4+1)).length;
-    if(lockedN)paid.insertAdjacentHTML('beforeend',`<p class="note" style="grid-column:1/-1">${T('Los colores del lazo de un gato salen aquí cuando consigues su lazo jugando.')}</p>`);
-    cols.forEach(f=>{const pk=packOf(f),own=hasCat(f),d=document.createElement('div');d.className='box item';d.appendChild(mkTile(f,2,'st'));
-      d.insertAdjacentHTML('beforeend',`<div class="nmi">${up(T(COATS[packCoat(f)]))}<br><small>${up(T(pk[1]))}${pk[7]<1?' · <b class="pinktxt">'+T('ÚNICO')+'</b>':''}</small></div>`);
-      const bt=document.createElement('button');bt.className='price'+(own?' own':S.bells<priceOf(f)?' poor':'');bt.innerHTML=own?T('TUYO'):`<img src="${A.i_bell}" alt="">${priceOf(f)}`;
-      bt.onclick=()=>{if(own)return;buyCol(f,bt,()=>renderShop())};d.appendChild(bt);paid.appendChild(d)})}
+  // v1.1.12 (user): no colours in the shop tab; they are bought only from the arrow on the bow in the album
+  $('#hCol').style.display=paid.style.display='none';
   $('#shopSpec').style.display=SPECIALS.length?'':'none';const sg=$('#shopSpecGrid');sg.innerHTML='';
   SPECIALS.forEach(([f,nm,cost])=>{const d=document.createElement('div');d.className='box item';d.appendChild(mkTile(f,2,'st'));d.insertAdjacentHTML('beforeend',`<div class="nmi">${up(T(nm))}</div>`);
     buyBtn(d,(S.spec||[]).includes(f),cost,()=>{(S.spec=S.spec||[]).push(f)});sg.appendChild(d)});
