@@ -421,7 +421,7 @@ function applyStatic(){
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const root=document.documentElement;
 root.style.setProperty('--atlas',`url(${A.atlas})`);root.style.setProperty('--cal',`url(${A.cal})`);
-const VERSION='1.1.12';$('#verM').textContent='v'+VERSION;$('#verS').textContent='MEOWJONG SOLITAIRE v'+VERSION;
+const VERSION='1.1.13';$('#verM').textContent='v'+VERSION;$('#verS').textContent='MEOWJONG SOLITAIRE v'+VERSION;
 $('#logo').src=A.logo;$('#coinIc').src=A.i_bell;$('#balIc').src=A.i_bell;$('#gearIc').src=A.i_gear;$('#flameIc').src=A.i_flame;$('#homeIc').src=A.i_home;
 $$('.homeI').forEach(e=>e.src=A.i_home);
 $('#icCollar').style.backgroundImage=`url(${A.collar})`;$('#icTrophy').style.backgroundImage=`url(${A.trophy})`;
@@ -934,7 +934,7 @@ function shopRot(){if(S.rot&&S.rot.d===dkey())return S.rot;const rng=mulberry(+d
     while(out.length<SHOP_N&&pool.length){let r=rng()*pool.reduce((a,x)=>a+x.w,0),i=0;while(i<pool.length-1&&(r-=pool[i].w)>0)i++;out.push(pool[i].f);pool.splice(i,1)}return out};
   S.rot={d:dkey(),acc:pick('acc'),col:pick('col')};save();return S.rot}
 const priceOf=f=>packOf(f)[4];
-const SPECIALS=[[129,'Arcoíris',6000,''],[130,'Algodón de azúcar',6000,''],[131,'Unicornio',7500,'']];
+const SPECIALS=[[129,'Arcoíris',3500,''],[130,'Algodón de azúcar',4000,''],[131,'Unicornio',5000,'']]   // v1.1.13 prices set by the user;
 const specOf=f=>SPECIALS.find(x=>x[0]===f);
 const SHOP=PACKS;
 const packOf=f=>PACKS.find(p=>f>=p[2]&&f<p[2]+p[3]);
