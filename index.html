@@ -418,7 +418,7 @@ function applyStatic(){
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const root=document.documentElement;
 root.style.setProperty('--atlas',`url(${A.atlas})`);root.style.setProperty('--cal',`url(${A.cal})`);
-const VERSION='1.1.8';$('#verM').textContent='v'+VERSION;$('#verS').textContent='MEOWJONG SOLITAIRE v'+VERSION;
+const VERSION='1.1.9';$('#verM').textContent='v'+VERSION;$('#verS').textContent='MEOWJONG SOLITAIRE v'+VERSION;
 $('#logo').src=A.logo;$('#coinIc').src=A.i_bell;$('#balIc').src=A.i_bell;$('#gearIc').src=A.i_gear;$('#flameIc').src=A.i_flame;$('#homeIc').src=A.i_home;
 $$('.homeI').forEach(e=>e.src=A.i_home);
 $('#icCollar').style.backgroundImage=`url(${A.collar})`;$('#icTrophy').style.backgroundImage=`url(${A.trophy})`;
@@ -1298,13 +1298,14 @@ function openCat(key){const b=breeds().find(x=>x.key===key);if(!b)return;catOpen
       sl.title=own||shop?catName(i):'???';w.appendChild(sl);
       const st=document.createElement('button');st.className='star'+(i===cov?' on':'');st.textContent=own?(i===cov?'★':'☆'):shop?T('TIENDA'):'?';
       st.onclick=()=>{if(!own){sl.onclick();return}(S.cover=S.cover||{})[b.key]=i;save();sfx.ui();renderCats()};w.appendChild(st);
-      // v1.1.8 (user): bow colours as dots always visible under the bow version (base + this coat's colours; not bought = faded, opens the shop)
-      if(!shop&&b.cols&&b.cols.length&&i===b.play[1]&&own){const c=i>>2,cur=bowOf(c),row=document.createElement('div');row.className='bowc';
-        [i,...b.cols].forEach(f=>{const have=f===i||hasCat(f),d=document.createElement('button');d.className='dot'+(f===cur?' on':'')+(have?'':' no');
+      /* v1.1.9 (user): under the bow, one dot for each OTHER colour the player owns (the basic one included when another colour is worn).
+         Nothing when only the basic colour is owned; colours not bought are not shown. Tapping a dot puts that colour on the bow. */
+      if(!shop&&b.cols&&b.cols.length&&i===b.play[1]&&own){const c=i>>2,cur=bowOf(c),opts=[i,...b.cols].filter(f=>(f===i||hasCat(f))&&f!==cur),row=document.createElement('div');row.className='bowc';
+        opts.forEach(f=>{const have=true,d=document.createElement('button');d.className='dot';
           d.innerHTML=`<i style="background:${BOWHEX[f===i?'base':packOf(f)[0]]}"></i>`;d.title=f===i?T('Básico'):T(packOf(f)[1])+(have?'':' · '+T('TIENDA'));
           d.onclick=e=>{e.stopPropagation();if(!have){sfx.ui();ov('ovCat',false);catTab(true);return}if(f===cur)return;(S.bow=S.bow||{})[c]=f;save();sfx.ui();
             const bx=$('#catList'),y=bx.scrollTop,k=$('#ovCat .card'),ky=k.scrollTop;renderCats();bx.scrollTop=y;k.scrollTop=ky};row.appendChild(d)});
-        w.appendChild(row)}
+        if(opts.length)w.appendChild(row)}
       box.appendChild(w)})};
   $('#kPlayH').style.display=$('#kPlay').style.display=b.play.length?'':'none';
   $('#kShopH').style.display=$('#kShop').style.display=b.shop.length?'':'none';
