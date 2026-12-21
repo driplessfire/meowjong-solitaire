@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['index.html', 'android-app/**', '.github/workflows/android.yml']
+    paths: ['index.html', 'audio/**', 'android-app/**', '.github/workflows/android.yml']
 
 permissions:
   contents: write
@@ -37,6 +37,7 @@ jobs:
           npm ci
           mkdir -p www
           cp ../index.html www/index.html
+          cp -R ../audio www/
           npx cap sync android
 
       - name: Upload key (only if the secrets exist)
