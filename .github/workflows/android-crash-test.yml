@@ -34,7 +34,8 @@ jobs:
           mkdir -p $GITHUB_WORKSPACE/apks
           cp app/build/outputs/apk/debug/app-debug.apk $GITHUB_WORKSPACE/apks/debug.apk
           "$BT/zipalign" -f 4 app/build/outputs/apk/release/app-release-unsigned.apk /tmp/rel.apk
-          "$BT/apksigner" sign --ks ~/.android/debug.keystore --ks-pass pass:android --key-pass pass:android --out $GITHUB_WORKSPACE/apks/release.apk /tmp/rel.apk
+          keytool -genkeypair -keystore /tmp/t.jks -storepass android -keypass android -alias t -keyalg RSA -keysize 2048 -validity 100 -dname CN=t
+          "$BT/apksigner" sign --ks /tmp/t.jks --ks-pass pass:android --key-pass pass:android --out $GITHUB_WORKSPACE/apks/release.apk /tmp/rel.apk
           curl -sL -o $GITHUB_WORKSPACE/apks/published.apk https://github.com/${{ github.repository }}/releases/download/android-prueba/meowjong-1.1.13-prueba.apk || true
           ls -la $GITHUB_WORKSPACE/apks
       - name: Run in emulator
