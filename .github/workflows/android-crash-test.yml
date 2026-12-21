@@ -1,0 +1,56 @@
+name: Android crash test (emulator)
+
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['.github/workflows/android-crash-test.yml', 'android-app/**', 'index.html']
+
+permissions:
+  contents: write
+
+jobs:
+  emu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Build debug + release APKs
+        run: |
+          SDKM=$(ls -d $ANDROID_HOME/cmdline-tools/*/bin/sdkmanager | sort -V | tail -1)
+          yes | "$SDKM" --licenses > /dev/null || true
+          P=$("$SDKM" --list 2>/dev/null | grep -oE "platforms;android-37[^ ]*" | sort -V | tail -1)
+          if [ -n "$P" ]; then "$SDKM" "$P" > /dev/null; fi
+          cd android-app && npm ci && mkdir -p www && cp ../index.html www/index.html && npx cap sync android
+          cd android && chmod +x gradlew && ./gradlew --no-daemon assembleDebug assembleRelease
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          mkdir -p $GITHUB_WORKSPACE/apks
+          cp app/build/outputs/apk/debug/app-debug.apk $GITHUB_WORKSPACE/apks/debug.apk
+          "$BT/zipalign" -f 4 app/build/outputs/apk/release/app-release-unsigned.apk /tmp/rel.apk
+          keytool -genkeypair -keystore /tmp/t.jks -storepass android -keypass android -alias t -keyalg RSA -keysize 2048 -validity 100 -dname CN=t
+          "$BT/apksigner" sign --ks /tmp/t.jks --ks-pass pass:android --key-pass pass:android --out $GITHUB_WORKSPACE/apks/release.apk /tmp/rel.apk
+          curl -sL -o $GITHUB_WORKSPACE/apks/published.apk https://github.com/${{ github.repository }}/releases/download/android-prueba/meowjong-1.1.13-prueba.apk || true
+          ls -la $GITHUB_WORKSPACE/apks
+      - name: Run in emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash .github/emu_test.sh
+      - name: Save logs to the branch
+        if: always()
+        run: |
+          git config user.name "github-actions" && git config user.email "actions@github.com"
+          git fetch origin ${{ github.ref_name }} && git checkout -B tmp FETCH_HEAD
+          mkdir -p crashlogs && cp -r /tmp/logs/* crashlogs/ 2>/dev/null || true
+          git add crashlogs && git commit -m "crash test logs [skip ci]" && git push origin HEAD:${{ github.ref_name }} || true
