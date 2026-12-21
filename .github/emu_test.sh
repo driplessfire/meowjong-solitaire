@@ -8,8 +8,15 @@ for a in published debug release; do
   adb logcat -c
   adb shell am start -W -n com.meowjong/.MainActivity >> /tmp/logs/$a-install.txt 2>&1
   sleep 30
-  adb shell input tap 540 1200; sleep 5
-  adb shell input tap 540 1500; sleep 10
+  adb shell wm size >> /tmp/logs/$a-install.txt
+  W=$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1); X=$(( ${W%x*} / 2 )); Y=$(( ${W#*x} / 2 ))
+  adb shell input tap $X $Y; sleep 5
+  adb shell input tap $X $((Y*3/2)); sleep 8
+  adb exec-out screencap -p > /tmp/logs/$a-tap.png
+  # rotate to landscape and back (tablets are often held sideways)
+  adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 1; sleep 6
+  adb exec-out screencap -p > /tmp/logs/$a-land.png
+  adb shell settings put system user_rotation 0; sleep 4
   echo "pid: $(adb shell pidof com.meowjong)" >> /tmp/logs/$a-install.txt
   adb exec-out screencap -p > /tmp/logs/$a.png
   adb logcat -d -v time > /tmp/logs/$a-logcat-full.txt
