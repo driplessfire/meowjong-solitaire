@@ -1,0 +1,14 @@
+Serving...
+All files should be loaded. Notifying the device.
+Performing Incremental Install
+Success
+Install command complete in 610 ms
+Starting: Intent { cmp=com.meowjong/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.meowjong/.MainActivity
+TotalTime: 1580
+WaitTime: 1605
+Complete
+Physical size: 1080x2400
+pid: 6550
