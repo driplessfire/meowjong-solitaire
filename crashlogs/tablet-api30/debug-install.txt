@@ -1,0 +1,11 @@
+Performing Streamed Install
+Success
+Starting: Intent { cmp=com.meowjong/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.meowjong/.MainActivity
+TotalTime: 3021
+WaitTime: 3025
+Complete
+Physical size: 2560x1800
+pid: 6195
