@@ -75,3 +75,15 @@ jobs:
         run: |
           gh release view android-prueba >/dev/null 2>&1 || gh release create android-prueba --prerelease --title "Meowjong para Android (prueba)" --notes "APK de prueba con anuncios de prueba de Google. Se actualiza solo con cada cambio del juego."
           gh release upload android-prueba out/*-prueba.apk --clobber
+
+      # The Play bundle also goes to a side branch, so it can be fetched from raw.githubusercontent.com
+      # (Actions artifacts need a login to download). Branch: claude/project-thread-xj0hz8, file aab/meowjong-play.aab
+      - name: Publish the Play bundle to a side branch
+        if: github.ref == 'refs/heads/main'
+        run: |
+          B=claude/project-thread-xj0hz8
+          git config user.name "github-actions" && git config user.email "actions@github.com"
+          git fetch origin $B && git checkout -B aabbranch FETCH_HEAD
+          mkdir -p aab && rm -f aab/*.aab && cp out/*-play.aab aab/meowjong-play.aab
+          echo "versionCode ${{ github.run_number }} $(ls out/*-play.aab)" > aab/info.txt
+          git add -f aab && git commit -m "Play bundle build ${{ github.run_number }} [skip ci]" && git push origin HEAD:$B
