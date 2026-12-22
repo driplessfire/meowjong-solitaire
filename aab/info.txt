@@ -1,1 +1,1 @@
-versionCode 74 out/meowjong-1.1.19-play.aab
+versionCode 75 out/meowjong-1.1.19-play.aab
