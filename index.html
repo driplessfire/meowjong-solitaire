@@ -488,7 +488,7 @@ function applyStatic(){
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const root=document.documentElement;
 root.style.setProperty('--atlas',`url(${A.atlas})`);root.style.setProperty('--cal',`url(${A.cal})`);
-const VERSION='1.1.16';$('#verM').textContent='v'+VERSION;$('#verS').textContent='MEOWJONG SOLITAIRE v'+VERSION;
+const VERSION='1.1.17';$('#verM').textContent='v'+VERSION;$('#verS').textContent='MEOWJONG SOLITAIRE v'+VERSION;
 $('#logo').src=A.logo;$('#coinIc').src=A.i_bell;$('#balIc').src=A.i_bell;$('#gearIc').src=A.i_gear;$('#flameIc').src=A.i_flame;$('#homeIc').src=A.i_home;
 $$('.homeI').forEach(e=>e.src=A.i_home);
 $('#icCollar').style.backgroundImage=`url(${A.collar})`;$('#icTrophy').style.backgroundImage=`url(${A.trophy})`;
@@ -1262,6 +1262,7 @@ function win(){
   let got=null,bells=5*stars;
   if(isDaily){const k=dkey();bells=S.daily[k]?5:25;S.daily[k]={score:Math.max(G.score,(S.daily[k]||{}).score||0),stars:Math.max(stars,(S.daily[k]||{}).stars||0)};S.best=Math.max(S.best,streakNow())}
   else{const nu=INTRO[G.level];if(nu!==undefined&&!S.owned.includes(nu)){S.owned.push(nu);got=nu}if(G.level===S.level||G.level===S.hard){if(G.level===S.level)S.level++;else S.hard++;joinTracks();bells+=10}S.stars[G.level]=Math.max(S.stars[G.level]||0,stars)}
+  if(!isDaily&&G.level<=EASY)bells=Math.ceil(bells/2);   // v1.1.17 (user): the 50 easy levels give half the bells
   S.coins+=G.score;S.bells+=bells;S.maxCombo=Math.max(S.maxCombo,G.best);if(!G.usedShuf&&!G.usedHint&&(isDaily||G.level>=3))S.clean++;
   save();
   $('#wTitle').textContent=T(['¡BIEN HECHO!','¡PURR-FECTO!','¡MIAU-RAVILLOSO!'][stars-1]);
