@@ -2,5 +2,10 @@
   "appId": "com.meowjong",
   "appName": "Meowjong Solitaire",
   "webDir": "www",
-  "android": { "backgroundColor": "#2b1d2e" }
+  "android": {
+    "backgroundColor": "#2b1d2e"
+  },
+  "ios": {
+    "backgroundColor": "#070707"
+  }
 }

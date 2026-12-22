@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<script>/* iOS app: draw edge to edge, but keep the screens clear of the notch / Dynamic Island and the home bar (html.ios rules) */
+try{if(window.Capacitor&&window.Capacitor.getPlatform()==='ios'){document.querySelector('meta[name=viewport]').content+=', viewport-fit=cover';document.documentElement.classList.add('ios')}}catch(e){}</script>
 <title>Meowjong Solitaire</title>
 <meta name="claude:search" content="Meowjong Solitaire es un juego de mahjong solitario con fichas de gatitos kawaii en pixel art y tonos rosas. Se emparejan fichas libres iguales para vaciar tableros con formas de pirámide, corazón, pez o gato, con desafío diario, álbum de gatos coleccionables y logros. Pensado para jugar en vertical en el móvil.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -19,6 +21,8 @@ body{font-family:'Silkscreen','Pixelify Sans',system-ui,sans-serif;color:var(--i
  background-image:conic-gradient(var(--bg2) 25%,transparent 0 50%,var(--bg2) 0 75%,transparent 0);background-size:64px 64px}
 .screen{position:absolute;inset:0;display:none;flex-direction:column}
 .screen.on{display:flex}
+html.ios .screen{top:env(safe-area-inset-top);bottom:calc(env(safe-area-inset-bottom)*.6)}
+html.ios .ov{padding-top:calc(18px + env(safe-area-inset-top));padding-bottom:calc(18px + env(safe-area-inset-bottom))}
 button{font-family:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
 img,.px{image-rendering:pixelated}
 .box{background:var(--cream);border:2px solid var(--out);border-radius:8px;box-shadow:0 4px 0 var(--depth)}
@@ -800,7 +804,7 @@ const ADS={client:'',test:true,payUrl:'',unlock:'',price:'',every:3,minLevel:4};
 const NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
 const IOS=NATIVE&&!!window.Capacitor.getPlatform&&window.Capacitor.getPlatform()==='ios';
 /* iOS: AdMob needs its own iOS app and ad units. Until they exist these are Google's iOS TEST units (replace both). */
-const APP={test:false,inter:IOS?'ca-app-pub-3940256099942544/4411468910':'ca-app-pub-3070883623075548/9983344253',reward:IOS?'ca-app-pub-3940256099942544/1712485313':'ca-app-pub-3070883623075548/5641095363',product:'remove_ads'};
+const APP={test:false,inter:IOS?'ca-app-pub-7986866012727627/6040515229':'ca-app-pub-3070883623075548/9983344253',reward:IOS?'ca-app-pub-7986866012727627/1342722313':'ca-app-pub-3070883623075548/5641095363',product:'remove_ads'};
 const adsOn=()=>NATIVE||(!!ADS.client&&location.protocol.startsWith('http'));
 const canPay=()=>NATIVE?nBuy:!!ADS.payUrl;
 let adBreak=()=>{},adReady=false,winsSinceAd=0;

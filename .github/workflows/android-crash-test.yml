@@ -3,7 +3,7 @@ name: Android crash test (emulator)
 on:
   push:
     branches: ['claude/**']
-    paths: ['.github/workflows/android-crash-test.yml', 'android-app/**', 'index.html']
+    paths: ['.github/workflows/android-crash-test.yml', 'android-app/**', 'index.html', 'audio/**']
 
 permissions:
   contents: write
@@ -28,7 +28,7 @@ jobs:
           yes | "$SDKM" --licenses > /dev/null || true
           P=$("$SDKM" --list 2>/dev/null | grep -oE "platforms;android-37[^ ]*" | sort -V | tail -1)
           if [ -n "$P" ]; then "$SDKM" "$P" > /dev/null; fi
-          cd android-app && npm ci && mkdir -p www && cp ../index.html www/index.html && npx cap sync android
+          cd android-app && npm ci && mkdir -p www && cp ../index.html www/index.html && cp -R ../audio www/ && npx cap sync android
           cd android && chmod +x gradlew && ./gradlew --no-daemon assembleDebug assembleRelease
           BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
           mkdir -p $GITHUB_WORKSPACE/apks
