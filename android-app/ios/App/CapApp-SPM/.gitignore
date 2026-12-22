@@ -8,3 +8,6 @@ DerivedData/
 .swiftpm/config/registries.json
 .swiftpm/xcode/package.xcworkspace/contents.xcworkspacedata
 .netrc
+
+# Link into node_modules, recreated by "npx cap sync ios"; dangling in the repo it breaks the GitHub Pages build
+symlinks/
