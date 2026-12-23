@@ -501,7 +501,7 @@ const root=document.documentElement;
   let u=A.atlas;try{const b=atob(u.split(',')[1]),n=new Uint8Array(b.length);for(let i=0;i<n.length;i++)n[i]=b.charCodeAt(i);u=URL.createObjectURL(new Blob([n],{type:'image/png'}))}catch(e){}
   const st=document.createElement('style');st.textContent=`.tile{background-image:url("${u}")}`;document.head.appendChild(st)}
 root.style.setProperty('--cal',`url(${A.cal})`);
-const VERSION='1.1.20';$('#verM').textContent='v'+VERSION;$('#verS').textContent='MEOWJONG SOLITAIRE v'+VERSION;
+const VERSION='1.6.0';/* same number in Settings, Google Play (versionName) and the App Store (MARKETING_VERSION in the Xcode project): change them together */$('#verM').textContent='v'+VERSION;$('#verS').textContent='MEOWJONG SOLITAIRE v'+VERSION;
 $('#logo').src=A.logo;$('#coinIc').src=A.i_bell;$('#balIc').src=A.i_bell;$('#gearIc').src=A.i_gear;$('#flameIc').src=A.i_flame;$('#homeIc').src=A.i_home;
 $$('.homeI').forEach(e=>e.src=A.i_home);
 $('#icCollar').style.backgroundImage=`url(${A.collar})`;$('#icTrophy').style.backgroundImage=`url(${A.trophy})`;
